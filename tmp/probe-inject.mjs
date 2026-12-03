@@ -1,0 +1,16 @@
+import { DatabaseSync } from 'node:sqlite';
+const db = new DatabaseSync('C:/Users/Lenovo/.dsh/soulweave/soul-memory.db', { readOnly: true });
+const q = (s, ...a) => db.prepare(s).all(...a);
+console.log('frag total', q(`select count(*) c from frag`)[0].c);
+console.log('distinct frag text', q(`select count(*) c from (select text from frag group by text)`)[0].c);
+const dup = q(`select text, count(*) c from frag group by text having c>1 order by c desc`);
+console.log('frag texts appearing >1 time:', dup.length);
+let rowsInDup = 0; for (const r of dup) rowsInDup += r.c;
+console.log('frag rows involved', rowsInDup);
+console.log('--- top repeated frag texts ---');
+for (const r of dup.slice(0, 15)) console.log(r.c, '|', (r.text||'').replace(/\s+/g,' ').slice(0,80));
+console.log('--- summaries whose primary frag text repeats >1 ---');
+const rep = new Set(dup.map(r => r.text));
+const sums = q(`select s.id, s.text st, f.text ft from summary s join frag f on f.id=s.primary_frag_id`);
+let n = 0; for (const s of sums) if (rep.has(s.ft)) n++;
+console.log('summaries pointing at repeated frag text:', n, '/', sums.length);

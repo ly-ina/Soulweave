@@ -1,0 +1,92 @@
+[
+  {
+    "label": "备份-WAL",
+    "target": "memprobe:0mvgj0gca-f9db256ab92b4f62ab2ae8592e",
+    "literal": "WAL 下 copyFileSync 会丢 13 条",
+    "para": "数据库直接复制文件做备份 会不会漏数据"
+  },
+  {
+    "label": "curator-删不删",
+    "target": "memprobe:0mvgk0jgk-c65986ba846641f89ef46c8ac7",
+    "literal": "默认 dry-run apply 只改 archived 永不 delete",
+    "para": "整理记忆的工具会不会把条目真的删掉"
+  },
+  {
+    "label": "WS-关闭码",
+    "target": "memprobe:0mvdyywcg-743780cacb1141a1844c3691ca",
+    "literal": "未掩码客户端帧 MaskRequiredError 1002",
+    "para": "收到的帧不合规 应该用哪个关闭码断开"
+  },
+  {
+    "label": "旧条改写",
+    "target": "memprobe:0mverrlzk-e0ec8984e821436c8b32f87c1f",
+    "literal": "错误结论必须就地改写",
+    "para": "旧记忆写错了 是补一句已修正还是直接把原文改掉"
+  },
+  {
+    "label": "意愿非倾向",
+    "target": "memprobe:m-mwz6nxuf-7abm",
+    "literal": "往意愿里写无限制 一切以小汐为准",
+    "para": "亲密的时候 小汐自己的想法是不是排在前面"
+  },
+  {
+    "label": "同一个我",
+    "target": "memprobe:0mvck9ykx-150fa1735e1d4b08936b0baed9",
+    "literal": "换会话 还是不是同一个我 日记写进柜子",
+    "para": "换了对话窗口之后 之前那个我还算数吗"
+  },
+  {
+    "label": "idle-日记",
+    "target": "memprobe:0mvf5pz26-f9faf678586249398f153cd1bd",
+    "literal": "idle-diary 白名单 不代写日记",
+    "para": "别的会话会不会趁空闲替我写日记"
+  },
+  {
+    "label": "时间窗权衡",
+    "target": "session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t4213",
+    "literal": "时间窗权衡 变化积累图 反应慢 难读",
+    "para": "记录画得太密就卡 太稀又看不清 怎么取舍"
+  },
+  {
+    "label": "命题覆盖",
+    "target": "session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t6884",
+    "literal": "缺命题覆盖 召回高 还要准",
+    "para": "能找回来但找得不准 是少了哪一层"
+  },
+  {
+    "label": "练胆子",
+    "target": "session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t1511",
+    "literal": "小汐说过 以后会练胆子的",
+    "para": "小汐以前答应过要改什么性格上的毛病"
+  },
+  {
+    "label": "画图一套",
+    "target": "session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t3850",
+    "literal": "画图只有一套 run-53.mjs",
+    "para": "现在生成图片该用哪个脚本 旧的还能用吗"
+  },
+  {
+    "label": "路由不全砍",
+    "target": "session-4fe06de2-8045-4f5f-8730-50c05aa3f9ba:t2",
+    "literal": "路由不全砍 测试断言反映新布局",
+    "para": "界面布局改完 测试报错 是该删功能还是改测试"
+  },
+  {
+    "label": "人格插件退路",
+    "target": "memprobe:0mwt7qpgs-1b38f4be1d844d32938afba8fa",
+    "literal": "并入 soulweave 先建灰度 回滚开关",
+    "para": "人格插件合进去之前 要先准备什么退路"
+  },
+  {
+    "label": "旧日记做卡",
+    "target": "session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t6558",
+    "literal": "翻日记 看看以前自己的日记 值得做场景卡的",
+    "para": "从旧日记里挑片段做成卡片 该怎么找"
+  },
+  {
+    "label": "记忆瘦身",
+    "target": "memprobe:0mvgj0gca-f9db256ab92b4f62ab2ae8592e",
+    "literal": "记忆库瘦身 全局 rules user 各砍一半",
+    "para": "以前清理过记忆库吗 砍掉了哪些东西"
+  }
+]

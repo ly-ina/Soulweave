@@ -1,0 +1,13 @@
+import { DatabaseSync } from 'node:sqlite';
+const db = new DatabaseSync('C:/Users/Lenovo/.dsh/soulweave/soul-memory.db', { readOnly: true });
+const q = (s) => db.prepare(s).all();
+console.log('kw total', db.prepare('select count(*) c from kw').get().c);
+console.log('summary total', db.prepare('select count(*) c from summary').get().c);
+console.log('--- df distribution ---');
+for (const r of q(`select case when df=0 then '0' when df=1 then '1' when df<=2 then '2' when df<=5 then '3-5' when df<=20 then '6-20' when df<=100 then '21-100' when df<=1000 then '101-1000' else '>1000' end b, count(*) c from kw group by b order by min(df)`)) console.log(r.b, r.c);
+console.log('--- weight vs df sample ---');
+for (const r of q(`select l.weight, k.df, k.term, l.tf from kw_link l join kw k on k.id=l.kw_id order by random() limit 8`)) console.log(r.weight, r.df, r.tf, r.term);
+console.log('--- summary degree (kw per summary) ---');
+for (const r of q(`select cnt, count(*) n from (select summary_id, count(*) cnt from kw_link group by summary_id) group by cnt order by cnt limit 15`)) console.log(r.cnt, r.n);
+console.log('--- top terms by df ---');
+for (const r of q(`select term, df from kw order by df desc limit 15`)) console.log(r.df, r.term);

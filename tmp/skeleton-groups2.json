@@ -1,0 +1,143 @@
+[
+ {
+  "sk": "<path>$PATH <type>image</type> <content> image/png image, $Nx$N px, $N bytes </content>",
+  "v": [
+   {
+    "id": "session-20d53c02-db2d-43db-8b60-3db734847b02:t2",
+    "text": "<path>E:\\dsh_work\\downloads\\douyin_7680186750971054201\\01.png</path> <type>image</type> <content> image/png image, 960x1528 px, 938384 bytes </content>",
+    "frag": null,
+    "t": 1795846319775,
+    "h": "ef1702fc"
+   },
+   {
+    "id": "session-20d53c02-db2d-43db-8b60-3db734847b02:t3",
+    "text": "<path>E:\\dsh_work\\downloads\\douyin_7680186750971054201\\02.png</path> <type>image</type> <content> image/png image, 960x1528 px, 1186306 bytes </content>",
+    "frag": null,
+    "t": 1795846319775,
+    "h": "2060e388"
+   },
+   {
+    "id": "session-20d53c02-db2d-43db-8b60-3db734847b02:t4",
+    "text": "<path>E:\\dsh_work\\downloads\\douyin_7680186750971054201\\03.png</path> <type>image</type> <content> image/png image, 960x1528 px, 896602 bytes </content>",
+    "frag": null,
+    "t": 1795846319775,
+    "h": "7038eff4"
+   },
+   {
+    "id": "session-bb03d8dd-4c4e-484f-8947-e65e6841e39f:t3",
+    "text": "<path>E:\\dsh_work\\tmp\\play-test\\cli.png</path> <type>image</type> <content> image/png image, 1909x1058 px, 19723 bytes </content>",
+    "frag": null,
+    "t": 1795846319775,
+    "h": "13a45a88"
+   }
+  ],
+  "uniq": 4
+ },
+ {
+  "sk": "L$N 裁图 $Nx$N @ ($N,$N)",
+  "v": [
+   {
+    "id": "session-7b657056-b406-4ed8-9392-25e57df23654:t10",
+    "text": "L2 裁图 376x296 @ (16,12)",
+    "frag": "session-7b657056-b406-4ed8-9392-25e57df23654:780:0",
+    "t": 1795846319775,
+    "h": "68ba8374"
+   },
+   {
+    "id": "session-7b657056-b406-4ed8-9392-25e57df23654:t11",
+    "text": "L2 裁图 716x436 @ (12,6)",
+    "frag": "session-7b657056-b406-4ed8-9392-25e57df23654:826:0",
+    "t": 1795846319775,
+    "h": "781ed3fb"
+   },
+   {
+    "id": "session-7b657056-b406-4ed8-9392-25e57df23654:t12",
+    "text": "L2 裁图 676x416 @ (4,0)",
+    "frag": "session-7b657056-b406-4ed8-9392-25e57df23654:837:0",
+    "t": 1795846319775,
+    "h": "e8599f0c"
+   }
+  ],
+  "uniq": 3
+ },
+ {
+  "sk": "\"$PATH",
+  "v": [
+   {
+    "id": "session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t2133",
+    "text": "\"D:\\Download\\27606-sc-480p.mp4\"",
+    "frag": "session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:47877:0",
+    "t": 1795846319775,
+    "h": "4ba07e50"
+   },
+   {
+    "id": "session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t4387",
+    "text": "\"E:\\dsh_work\\lanxi\\tmp\\xaya-869625\"",
+    "frag": "session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:104419:0",
+    "t": 1795846319775,
+    "h": "7e444790"
+   }
+  ],
+  "uniq": 2
+ },
+ {
+  "sk": "记忆库在 $FILE； → 记完了：新增 $N 条、更新 $N 条。",
+  "v": [
+   {
+    "id": "session-39f5b141-c885-42fe-b43b-5ffd7e07aad2:t69",
+    "text": "记忆库在 .dsh-meow\\memory.db； → 记完了：新增 3 条、更新 2 条。",
+    "frag": "session-39f5b141-c885-42fe-b43b-5ffd7e07aad2:8884:0",
+    "t": 1795846319775,
+    "h": "d95273ae"
+   },
+   {
+    "id": "session-39f5b141-c885-42fe-b43b-5ffd7e07aad2:t73",
+    "text": "记忆库在 .dsh-meow\\memory.db； → 记完了：新增 3 条、更新 1 条。",
+    "frag": "session-39f5b141-c885-42fe-b43b-5ffd7e07aad2:9417:0",
+    "t": 1795846319775,
+    "h": "2253aaf0"
+   }
+  ],
+  "uniq": 2
+ },
+ {
+  "sk": "$PATH。",
+  "v": [
+   {
+    "id": "session-b5dec218-cc2d-458a-b3e3-48bce56834d0:t1",
+    "text": "E:\\dsh_work\\lanxi\\workflows\\蓝汐屏幕-交办单.md允许开子代理不限数量集思广益。",
+    "frag": "session-b5dec218-cc2d-458a-b3e3-48bce56834d0:17:0",
+    "t": 1795846319775,
+    "h": "fcdc5d28"
+   },
+   {
+    "id": "session-6139d88a-a130-40a8-9038-084874e2e57f:t4",
+    "text": "E:\\dsh_work\\ai-era-build-pack.md改好了你看看。",
+    "frag": "session-6139d88a-a130-40a8-9038-084874e2e57f:1030:0",
+    "t": 1795846319775,
+    "h": "da92ad19"
+   }
+  ],
+  "uniq": 2
+ },
+ {
+  "sk": "你是《AI时代》这部文游的编剧，负责补写 $N–$N 七个节点。",
+  "v": [
+   {
+    "id": "72116911-068e-4278-9fbd-5dac9819e3d3:t1",
+    "text": "你是《AI时代》这部文游的编剧，负责补写 2046–2052 七个节点。",
+    "frag": "72116911-068e-4278-9fbd-5dac9819e3d3:9:0",
+    "t": 1795846319775,
+    "h": "f92cfd48"
+   },
+   {
+    "id": "08a60f41-4d6f-441c-8e07-8ca9b2dec34a:t1",
+    "text": "你是《AI时代》这部文游的编剧，负责补写 2039–2045 七个节点。",
+    "frag": "08a60f41-4d6f-441c-8e07-8ca9b2dec34a:9:0",
+    "t": 1795846319775,
+    "h": "6746b368"
+   }
+  ],
+  "uniq": 2
+ }
+]

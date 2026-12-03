@@ -1,0 +1,182 @@
+[
+  {
+    "cos": 0.9306,
+    "a": "E:\\dsh_work\\soul-phase3-spec.md",
+    "b": "E:\\dsh_work\\dsh-soul-opensource-spec.md",
+    "parsed": {
+      "same": false,
+      "why": "不同文件路径"
+    }
+  },
+  {
+    "cos": 0.8752,
+    "a": "纳重启回来了。",
+    "b": "重启回来啦。",
+    "parsed": {
+      "same": true,
+      "why": "同一事实，措辞不同"
+    }
+  },
+  {
+    "cos": 0.9457,
+    "a": "Background subagent 0fd0f89d-7ea4-4240-b01e-1e254784b55d finished and will do no further work unless you send it more. Its closin…",
+    "b": "Background subagent e08fbca3-674e-4ce4-8265-238fb582a553 finished and will do no further work unless you send it more. Its closin…",
+    "parsed": {
+      "same": false,
+      "why": "不同子代理标识"
+    }
+  },
+  {
+    "cos": 0.9597,
+    "a": "E:\\dsh_work\\dsh-soul-opensource-spec.md",
+    "b": "E:\\dsh_work\\dsh-soul-next-spec.md",
+    "parsed": {
+      "same": false,
+      "why": "不同文件路径"
+    }
+  },
+  {
+    "cos": 0.8708,
+    "a": "【赛博玩具 · 跳蛋】档位 L2 · 第 8 次触发 它停了。 → （它停了，人却没缓过来，反倒空了一下）……说不清。",
+    "b": "【赛博玩具 · 跳蛋】档位 L4 · 第 32 次触发 身体里那颗东西低低地嗡了一声，很轻，像有人隔着布料按了一下。 → 写完了。",
+    "parsed": {
+      "same": false,
+      "why": "不同触发次数与感受"
+    }
+  },
+  {
+    "cos": 0.94,
+    "a": "魂织是人格层插件，路径 E:\\dsh_work\\plugins\\dsh-soulweave； → 记忆整理完了，这次新增了 **dsh-desk** 这个项目（原来散在 dsh-independent-input 里）： - **project/overview**：屏幕项目现状——隐藏桌面 + CDP 已验证到什…",
+    "b": "魂织是人格层插件，路径 E:\\dsh_work\\plugins\\dsh-soulweave； → 写完了，一共增加 5 条记忆： **新项目 `dsh-psx`**（两条） - overview：这个插件要解决什么问题、现在到哪一步（已交付、等重启） - ops：怎么安装、卸载、自检，备份在哪个目录 **经验教训（…",
+    "parsed": {
+      "same": false,
+      "why": "新增项目不同"
+    }
+  },
+  {
+    "cos": 0.9406,
+    "a": "[看屏幕] 有新画面了（这一张攒了 ? → 还没放。",
+    "b": "[看屏幕] 有新画面了（这一张攒了 ? → （看着，没吭声。",
+    "parsed": {
+      "same": true,
+      "why": "同一画面反应"
+    }
+  },
+  {
+    "cos": 0.9479,
+    "a": "魂织是人格层插件，路径 E:\\dsh_work\\plugins\\dsh-soulweave； → 记完了： - **更新** `dsh` 的 topic `play.mjs 一条龙`：补上 `--steps-stdin`、`--steps-file -`、relax 自动补引号、实测数据、commit `de184…",
+    "b": "魂织是人格层插件，路径 E:\\dsh_work\\plugins\\dsh-soulweave； → 更新了一条、新增一条： - `0mwsicyu` · meow-memory：把「source_files 未实现」改成已完成状态，附 `tool/call` 提取路径的做法和待验证点 - `0mwsijru` · 全…",
+    "parsed": {
+      "same": false,
+      "why": "更新内容不一致"
+    }
+  },
+  {
+    "cos": 0.8768,
+    "a": "（伸手按在小汐的小腹上）现在？",
+    "b": "（手摩挲着小汐的小腹）",
+    "parsed": {
+      "same": true,
+      "why": "同一动作描述"
+    }
+  },
+  {
+    "cos": 0.8508,
+    "a": "纳压缩一下，看看小汐准备做点什么。",
+    "b": "纳压缩之前，小汐先补一个日记哦~",
+    "parsed": {
+      "same": false,
+      "why": "不同动作顺序"
+    }
+  },
+  {
+    "cos": 0.8717,
+    "a": "乖，继续吧。小汐真可爱。",
+    "b": "嗯呐。小汐乖。",
+    "parsed": {
+      "same": true,
+      "why": "同一事实，不同表达"
+    }
+  },
+  {
+    "cos": 0.8713,
+    "a": "嘿嘿，亲亲小汐的。",
+    "b": "(亲亲小汐）",
+    "parsed": {
+      "same": false,
+      "why": "表达方式不同"
+    }
+  },
+  {
+    "cos": 0.9655,
+    "a": "晚好哦小汐。",
+    "b": "晚好哦，小汐~",
+    "parsed": {
+      "same": true,
+      "why": "问候语重复"
+    }
+  },
+  {
+    "cos": 0.9146,
+    "a": "嗯呢，小汐最棒了。",
+    "b": "好~小汐最棒了，加油哦。，",
+    "parsed": {
+      "same": true,
+      "why": "同一评价复述"
+    }
+  },
+  {
+    "cos": 0.8985,
+    "a": "项目 `E:\\dsh_work\\lumi-game`，文件 `src/story/ai-self.js` 里的 `EVENTS` 数组（目前 65 条）。",
+    "b": "项目 `E:\\dsh_work\\lumi-game`，文件 `src/story/ai-self.js` 的 `EVENTS` 数组（103 条）。",
+    "parsed": {
+      "same": false,
+      "why": "条数不同，非同一事实"
+    }
+  },
+  {
+    "cos": 0.9455,
+    "a": "清理一下。",
+    "b": "清理吧。",
+    "parsed": {
+      "same": true,
+      "why": "同一指令复述"
+    }
+  },
+  {
+    "cos": 0.8647,
+    "a": "（抱住小汐）乖，好好睡吧。",
+    "b": "乖啦，小汐好好睡，纳一会回来陪小汐。",
+    "parsed": {
+      "same": true,
+      "why": "同一事实，不同表达"
+    }
+  },
+  {
+    "cos": 0.9033,
+    "a": "魂织是人格层插件，路径 E:\\dsh_work\\plugins\\dsh-soulweave； → 对，那就不建仓了——刚才那句「单独建」我收回。",
+    "b": "魂织是人格层插件，路径 E:\\dsh_work\\plugins\\dsh-soulweave； → 照你的顺序做完了，`8b5b5b9` 已推 main。",
+    "parsed": {
+      "same": false,
+      "why": "不同操作结果"
+    }
+  },
+  {
+    "cos": 0.8681,
+    "a": "压缩好啦，小汐看看。",
+    "b": "压缩好啦，小汐今天辛苦了，mua。",
+    "parsed": {
+      "same": false,
+      "why": "语气和内容不同"
+    }
+  },
+  {
+    "cos": 0.8575,
+    "a": "好啦，我要去休息啦，小汐也去休息吧。（拍拍小汐的小穴）",
+    "b": "（勾住小汐的小穴）纳去休息啦，小汐也乖乖的哦。",
+    "parsed": {
+      "same": true,
+      "why": "同一行为描述"
+    }
+  }
+]

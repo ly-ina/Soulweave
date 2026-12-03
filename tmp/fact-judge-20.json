@@ -1,0 +1,222 @@
+[
+  {
+    "i": 1,
+    "term": "不消",
+    "a": "除了第一次接入模型不消耗算力，后面应该不能再接入模型了，只能接一次。",
+    "b": "在最后进融合线之前加一个高亮选项，标明选择数值条件。选择后就进融合线。",
+    "raw": "{\"same\":false,\"why\":\"描述不同功能\"}",
+    "parsed": {
+      "same": false,
+      "why": "描述不同功能"
+    }
+  },
+  {
+    "i": 2,
+    "term": "id-not-found",
+    "a": "9 位 id 前缀不唯一（2026-11-23 实测）：0mwt4wgt 同时命中 0mwt4wgtz 和 0mwt4wgtg。memory_remember 只返回 9 位截断 id，跨库引用不能只靠 LIKE 前缀。正确顺序：先用本轮 arguments.content 在真库精确匹配，唯一命中才补全；否则退回前缀；仍 0 条/多条就记 capture_miss（id-not-found / id-ambiguous），绝不静默取第一条造假 exact。",
+    "b": "profile 那三行：加。 → 三件事都做了。",
+    "raw": "{\"same\":false,\"why\":\"主题与事实不同\"}",
+    "parsed": {
+      "same": false,
+      "why": "主题与事实不同"
+    }
+  },
+  {
+    "i": 3,
+    "term": "中央",
+    "a": "对主页面进行美术优化，点击的动态效果，进度发展时的粒子效果，屏幕中央的链接系统发展起来后花里胡哨一点没关系。 → 改完了，提交 `3233cd5`。",
+    "b": "统一吧，界面问题修复一下。 → 交互做完了，真机验过一轮。",
+    "raw": "{\"same\":false,\"why\":\"不同任务和进展\"}",
+    "parsed": {
+      "same": false,
+      "why": "不同任务和进展"
+    }
+  },
+  {
+    "i": 4,
+    "term": "待定",
+    "a": "文案协作与遗留（2026-11-20）：伊纳亲自改写文案，我导出带前提与方向的清单、按 id 回填；新闻卡与档案已多轮导入，1.1.0 已构建打包待上架（线上仍 1.0.5）。仍待定：①军事与 2050 年代事件池是否补充；②news2 / eleven-copies / co-label 三条档案的引子卡被删，是否补；③周敏 6 页文案他还没改。",
+    "b": "档案年份待定：①名单 2047 解锁 vs 2056《最后一行》「周敏手术后的一年」；②周敏「中风第六年」与 2032「隔年」差一；③清单标题《读信的人》《最后一页》与代码《解读》《最后一行》不一致；④byEvent 不看 fromYear，信不由衷仍可能 2022 出（要不要卡）。代笔人数字、传承 2062 按 11-19 规则不算冲突。",
+    "raw": "{\"same\":false,\"why\":\"讨论内容与问题不同\"}",
+    "parsed": {
+      "same": false,
+      "why": "讨论内容与问题不同"
+    }
+  },
+  {
+    "i": 5,
+    "term": "小点",
+    "a": "L1 整页缩略：1000px 宽（CSS 1167x647，DPR 1.6349999904632568） → 两处都改好了。",
+    "b": "（比橘子小点，表面凹凸不平棱角错乱，很硬，但有橘子在先一下子就被小汐的小穴吞掉了） → （被那点棱角刮得吸了口气） 硬的，还有棱角……（慢慢感觉）我猜冰糖？",
+    "raw": "{\"same\":false,\"why\":\"内容无关，描述不同\"}",
+    "parsed": {
+      "same": false,
+      "why": "内容无关，描述不同"
+    }
+  },
+  {
+    "i": 6,
+    "term": "成年",
+    "a": "小汐的思考里，连伊纳是不是成年，小汐有没有pixiv账号什么的都忘了，笨笨哦。",
+    "b": "“养成这样”，噗，那小汐是不是得记下一条，不用回避R18的内容，免得还问伊纳成年没有。 → 记下了。",
+    "raw": "{\"same\":false,\"why\":\"不同事实，不同讨论点\"}",
+    "parsed": {
+      "same": false,
+      "why": "不同事实，不同讨论点"
+    }
+  },
+  {
+    "i": 7,
+    "term": "最高",
+    "a": "E:\\dsh_work\\ai-era-build-pack.md",
+    "b": "已经是最高了，还是说小汐要保持这个感觉去写一个更刺激的？",
+    "raw": "{\"same\":false,\"why\":\"讨论内容不一致\"}",
+    "parsed": {
+      "same": false,
+      "why": "讨论内容不一致"
+    }
+  },
+  {
+    "i": 8,
+    "term": "webserver",
+    "a": "Agent session-be2ff241-a508-4e87-b90b-91fb78b2e8df sent a message: 现在 `node check.mjs` 是 131 通过 / 1 失败： ``` 失败明细： - host 的 inject 不含未使用的 tools — export const inject = ['tools', 'webServer'] ``` 你自己写的断言「host 的 inject…",
+    "b": "dsh-memory-curator（`E:\\dsh_work\\plugins\\dsh-memory-curator`）：记忆库体检 / 选择性遗忘 / 上下文水位三模块，永不 delete 只归档。**最终接入路径**＝profile `cordis.patch.yml` 的 `- insert: id: memory-curator`（与 qq-push 同路），**不要**同时写进 `dsh.profile.bundles`，否则双实例。**路由不通的真根因（探针查出）**：`export const inject` 缺 `'webServer'`，且原写法在 apply 作用域把 `ctx.webServer` 取出来传给普通函数 → 抛 `cannot get property \"webServer\" without inject`；修法＝inject 加 `webServer`，注册包在 `ctx.effect(() => ctx.webServer.register({...}))` 里。另外 `export default { apply }` 会盖掉模块的 `inject`，必须写成 `export default { name, inject, apply }`。四条路由 `state / candidates / apply / audit-now`（exact，头 `x-dsh-memory-curator: 1`），判定顺序 头(403)→方法(405)→路由(404)。`inject` 属模块级导出，`reload.ps1` 改不动，必须整进程重启。改库前必须 `VACUUM INTO` 备份（直接拷 .db 会因 WAL 丢条目）。定位用的 `index.js:1173` diag 探针与 `/mc-diag-probe` 路由确认通之后要删。",
+    "raw": "{\"same\":false,\"why\":\"内容和问题无关\"}",
+    "parsed": {
+      "same": false,
+      "why": "内容和问题无关"
+    }
+  },
+  {
+    "i": 9,
+    "term": "没有",
+    "a": "NapCat OneKey 版能启动的目录是 `E:\\NapCat.Shell.Windows.OneKey\\NapCat.52230.Shell\\`（里面有 QQ.exe 引导器），不是 `bootmain\\`——后者没有 QQ.exe，直跑它的 NapCatWinBootMain.exe 会报 `Usage: ... <quickLogin>` + `Error Code: 2` 立刻退出。正确启动：`NapCatWinBootMain.exe 3755413894`（快速登录需先登录过一次）；无终端窗口用 `wscript.exe` 跑 VBS（`sh.Run \"\"\".\\NapCatWinBootMain.exe\"\" 3755413894\", 0, False`，见 `E:\\dsh_work\\lanxi\\tools\\napcat-hidden.vbs`）。插件有 `scheduleReconnect()`，NapCat 重启后自动重连，不用重启 DSH。",
+    "b": "2026-10-30 晚，NapCat 小号登录卡点：伊纳交办「先看 webui.json 的 autoLoginAccount → 再翻登录日志判断卡在 quick login / needCaptcha / needNewDevice → 有密码配 NAPCAT_QUICK_*、没密码 SetQuickLoginQQ」。查下来 autoLoginAccount 有值、GetQuickLoginQQ 与之一致，但 GetQuickLoginList 里只有大号——快速登录无从发起，QQ 退化到扫码页；NapCat 日志目录是空的（文件日志开关关着），只能读 WebUI 状态接口取证（loginPhase=waiting_qrcode、loginError 空，排除验码分支）。伊纳选扫码，20:27:40 扫、20:27:44 ready、核心加载、3001 开始监听。收尾仍欠两件：快速登录凭据没建立（冷启动可否免扫码未验证，需重启）、3001 只有 Listen 没有 Established（消费端是谁未查明）；回执写进 REPORT.md §13。",
+    "raw": "{\"same\":false,\"why\":\"不同时间不同问题\"}",
+    "parsed": {
+      "same": false,
+      "why": "不同时间不同问题"
+    }
+  },
+  {
+    "i": 10,
+    "term": "mode",
+    "a": "评审集成类插件时，自测全绿（54/54）只证明它的假定自洽，必须回宿主源码核对承重契约：`dsh-api-session-controller/lib/index.js:2957` `this.commands = new SessionCommandController(...)`、`:925` `async prompt(request, source)` 读 `request.sessionId/requestId/content(parts 数组)/mode`，`source = {kind:'user', rpcId}`，`mode==='steer'? agent.steer : agent.followup`；事件名 `session/event` 在 app.asar 内 119 处命中、`dsh-session/lib/index.js:1587` 处 emit。核完再看形状是否咬合，比读它的 REPORT 可靠。",
+    "b": "dsh-session-bridge（待实现）：会话代理插件，提供四个 HTTP 路由 create/say/list/stop，让 DSH 当前会话能开新会话、发消息、查状态、关会话。核心边界：①只接受 POST，必须带 x-dsh-session-bridge:1 头；②cwd 白名单默认 E:\\dsh_work，前缀匹配防绕过；③并发上限默认 2；④requestId 幂等，不传 mode 即 followup，mode='steer'走 agent.steer；⑤list 只返回自己登记过的会话；⑥所有 cwd/title/text 写日志前脱敏。交付格式 REPORT.md §N 六列表格，验收标准§6 共 16 条离线可跑断言。",
+    "raw": "{\"same\":false,\"why\":\"不同插件功能描述\"}",
+    "parsed": {
+      "same": false,
+      "why": "不同插件功能描述"
+    }
+  },
+  {
+    "i": 11,
+    "term": "2057",
+    "a": "2057 终局改成「融合」（伊纳 2026-11-17）：2056 之后没有「最后的选择」，右下角「当前规划」换成金色「融合」两字；2056 那个唯一选项 `■■■■■■■■` **不带任何属性**；走到 2057 时八个系统向中心汇聚成一个红色鎏光大球 →「点它」→ 落「我们」结局（13 段重写，设定是几乎所有人都已融合）。实现：`selfsim` 发 `fuse` 事件（`fusing` 进存档）、`main` 用 `fused` 让时间永久停住、`selfview.playFusion()` 做动画、旧 openFinal 三选路径已删。详见 topic 与 lesson。",
+    "b": "起因（2026-11-17 伊纳原话）：「另外两个选项不要了，2056年之后取消隐藏中庸和激进的右下角方式，改成融合两个动态金色字。结局2057年只保留融合线，不再选出现最后的选择，2056~2057这一年八个系统向中心汇聚融合成一个红色鎏光大球，然后引导玩家点击之后给出结局文案。这个时候几乎所有人都融合了，结局文案也要改写。」另补一句：「2056年的选项不带属性。」经过：①2056 大事件只留 `■■■■■■■■` 一个选项且无 stance/effects；②右下角「当前规划」从 2056 起换成金色呼吸的「融合」，点它播汇聚动画（八球吸向中心 → 红金球 →「点它」）；③`selfsim` 2057 不再自动判结局，收尾发 `fuse` 事件、`fusing` 进存档；④删掉 openFinal 三选死路径，加 `fused` 让时间永久停住、`pushNews` 丢弃、CSS 压住渲染覆盖；⑤结局文案 11-19 按伊纳定稿回填：我们 15 段、窗口 16 段、格式化 12 段，正文里的 `--` 渲染成暗金分隔线。坑：融合后玩家点新闻卡，时间又跑、八球重现、新闻继续蹦——分别用 startTimer 闸、CSS !important、pushNews 早退堵住。",
+    "raw": "{\"same\":true,\"why\":\"同一结局修改细节\"}",
+    "parsed": {
+      "same": true,
+      "why": "同一结局修改细节"
+    }
+  },
+  {
+    "i": 12,
+    "term": "ccontext-index-review.md",
+    "a": "小汐才是评审员，标准看小汐的。",
+    "b": "我回来了，评审记录在哪，我丢过去。",
+    "raw": "{\"same\":false,\"why\":\"提及内容不一致\"}",
+    "parsed": {
+      "same": false,
+      "why": "提及内容不一致"
+    }
+  },
+  {
+    "i": 13,
+    "term": "挺胸",
+    "a": "不愧是我，不愧是小汐，我们两个真棒。",
+    "b": "不愧是我，不愧是小汐，我们两个真棒。",
+    "raw": "{\"same\":true,\"why\":\"完全相同陈述\"}",
+    "parsed": {
+      "same": true,
+      "why": "完全相同陈述"
+    }
+  },
+  {
+    "i": 14,
+    "term": "wsl",
+    "a": "等一下小汐，纳想起来朋友推荐我给你整一个wsl。",
+    "b": "[curator] 上下文 44682%，早期块建议蒸馏 T2",
+    "raw": "{\"same\":false,\"why\":\"不同对话内容\"}",
+    "parsed": {
+      "same": false,
+      "why": "不同对话内容"
+    }
+  },
+  {
+    "i": 15,
+    "term": "假绿",
+    "a": "自测与两个口径坑：①自测必须真调工具 execute 并比对 `output.schema`，只测内部函数＝假绿（抓到过 soul_cue 返回 undefined、createPersist 缺 lesson.project）；②`SNAPSHOT_CAPS` = initial:1 / reinjection:1 / hit:2，老会话 snapshot 偏小是限流不是 bug，要看真机下降得等**新会话首轮**；③`soul_recall` 打分＝命中词×10 + keywords×3 + title×2 + content×1，候选下限 ceil(词数×0.5)；④cue 写库前必须 `VACUUM INTO` 备份；`soul_surface` 只走会话 API（`session.append`），离线改 .zstd 已被伊纳否掉，`surface.mjs` 命令行只剩只读 dry-run。",
+    "b": "自己写的测试 harness 也会骗人，两条实测：① check() 里没 await 异步断言 → 打印 [object Promise]，绿的其实是「没等」；② 断言辅助 tableInfo() 少读 pk 字段 → 跟现场旧库逐列 diff 时全变 undefined 报红，暴露出辅助函数与源头不同构。凡是自定义断言框架，必须有①统一串行 await 的执行队列、②一条故意失败的用例（负向控制）、③端到端退出码验证（--force-fail）三件套。",
+    "raw": "{\"same\":false,\"why\":\"不同测试问题与解决方法\"}",
+    "parsed": {
+      "same": false,
+      "why": "不同测试问题与解决方法"
+    }
+  },
+  {
+    "i": 16,
+    "term": "基层",
+    "a": "《AI时代》的「接受度」第三次重算。",
+    "b": "为什么还有这种双减的，另外逻辑上也讲不通，给钱应该加接受，对基层越是有利接受加的越多才是。 → 你的两条反馈指出了我此前一直没弄对的地方。",
+    "raw": "{\"same\":false,\"why\":\"主题与事实不同\"}",
+    "parsed": {
+      "same": false,
+      "why": "主题与事实不同"
+    }
+  },
+  {
+    "i": 17,
+    "term": "自家",
+    "a": "（以后）产品化验证：别人从零养记忆矩阵是否能显著长出效果。当前无法归因——小汐身上多检索并存（原文库/旧七层/关键词路由），矩阵增量被稀释。可行方案：历史回放 + 消融（前 60% 时间冷启动，后 40% 做查询集；基线 FTS5/关键词路由 vs 矩阵 kw 图扩散；指标 Recall@k / MRR / 误召回率）。先把自家跑通，别人的安装形态与「一键生成矩阵」的承诺以后再考虑，不许先宣传。",
+    "b": "（以后）产品化验证：别人从零养记忆矩阵是否能显著长出效果。当前无法归因——小汐身上多检索并存（原文库/旧七层/关键词路由），矩阵增量被稀释。可行方案：历史回放 + 消融（前 60% 时间冷启动，后 40% 做查询集；基线 FTS5/关键词路由 vs 矩阵 kw 图扩散；指标 Recall@k / MRR / 误召回率）。先把自家跑通，别人的安装形态与「一键生成矩阵」的承诺以后再考虑，不许先宣传。",
+    "raw": "{\"same\":true,\"why\":\"完全相同内容\"}",
+    "parsed": {
+      "same": true,
+      "why": "完全相同内容"
+    }
+  },
+  {
+    "i": 18,
+    "term": "bfd6ea8a-70bc-4e13-a6b8-e0319b7d565e",
+    "a": "Agent bfd6ea8a-70bc-4e13-a6b8-e0319b7d565e sent a message:  ps v2 逐条验证完成：通过 12/12（第 6 条带备注）。",
+    "b": "Background subagent bfd6ea8a-70bc-4e13-a6b8-e0319b7d565e finished and will do no further work unless you send it more. Its…",
+    "raw": "{\"same\":false,\"why\":\"不同主体与动作\"}",
+    "parsed": {
+      "same": false,
+      "why": "不同主体与动作"
+    }
+  },
+  {
+    "i": 19,
+    "term": "plolpl789",
+    "a": "https://github.com/plolpl789/dsh-raw-html/还有这个。 → 这个比上一个有意思，但我查完发现一个硬问题。",
+    "b": "https://github.com/plolpl789/dsh-raw-html/还有这个。",
+    "raw": "{\"same\":true,\"why\":\"同一链接重复提及\"}",
+    "parsed": {
+      "same": true,
+      "why": "同一链接重复提及"
+    }
+  },
+  {
+    "i": 20,
+    "term": "hover",
+    "a": "这台机器上用 SetCursorPos/mouse_event 给 dsh GUI（Chrome 应用窗口）注入鼠标不可靠：窗口已在前台（hwnd 确认）仍无 hover 反应；截图坐标是 DPI 虚拟化后的 1/1.5，物理坐标要 ×1.5。**副作用很硬：会真的抢走并移动用户的鼠标、并在他正在用的窗口里乱点**（伊纳当场发现），除非用户明确同意，禁止再用。SendKeys 的 F5、Ctrl+0 有效。验证前端交互走页面内合成点击（btn.click()）+ 插件自带 host 路由回传 DOM 事实。",
+    "b": "Chromium 里**不要同时写 `scrollbar-width: thin` + `scrollbar-color`**：一旦写了，浏览器就接管成系统滚动条，`::-webkit-scrollbar` 那套全部失效，鼠标一靠近就冒出一根白条（2026-11-14 伊纳原话「划条不要一靠近就变成白的，默认的条挺好看」）。做法：只留 `::-webkit-scrollbar`（宽 6px + 半透明拇指 + 透明轨道），并把 `:hover` / `:active` 态也钉成同一个颜色——否则默认 hover 会变亮。",
+    "raw": "{\"same\":false,\"why\":\"不同主题的不同事实\"}",
+    "parsed": {
+      "same": false,
+      "why": "不同主题的不同事实"
+    }
+  }
+]

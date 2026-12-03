@@ -1,0 +1,43 @@
+import { DatabaseSync } from 'node:sqlite';
+import fs from 'node:fs';
+import { detectFactKey } from '../core/tree/fact-key.mjs';
+const db = new DatabaseSync('C:/Users/Lenovo/.dsh/soulweave/soul-memory.db', { readOnly: true });
+const sums = db.prepare('select id, text, zone from summary').all();
+const groups = new Map();
+let trivial = 0;
+for (const s of sums) {
+  const k = detectFactKey(s.text);
+  if (!k) { trivial++; continue; }
+  let g = groups.get(k.key);
+  if (!g) groups.set(k.key, g = { kind: k.kind, value: k.value, ids: [] });
+  g.ids.push(s.id);
+}
+const inject = [...groups.values()].filter(g => g.kind === 'inject');
+const text = [...groups.values()].filter(g => g.kind === 'text');
+const merged = [...groups.values()].filter(g => g.ids.length > 1);
+const covered = merged.reduce((a,b)=>a+b.ids.length,0);
+const lines = [];
+lines.push('# fact-key 归并报告（只读，修正版）');
+lines.push('');
+lines.push(`| 指标 | 数值 |`);
+lines.push(`|---|---|`);
+lines.push(`| summary 总数 | ${sums.length} |`);
+lines.push(`| 不进事实层（纯应答/空/模板空话） | ${trivial} |`);
+lines.push(`| 进事实层 | ${sums.length - trivial} |`);
+lines.push(`| 事实键总数 | ${groups.size} |`);
+lines.push(`| 其中 注入类 | ${inject.length} |`);
+lines.push(`| 其中 文本类 | ${text.length} |`);
+lines.push(`| 发生归并的键 | ${merged.length} |`);
+lines.push(`| 被归并覆盖的摘要 | ${covered} |`);
+lines.push('');
+lines.push('## 注入类事实节点（各为一个节点）');
+lines.push('| 摘要数 | 内容 |');
+lines.push('|---|---|');
+for (const g of inject.sort((a,b)=>b.ids.length-a.ids.length)) lines.push(`| ${g.ids.length} | ${g.value.replace(/\|/g,'/').slice(0,60)} |`);
+lines.push('');
+lines.push('## 文本类归并 top 20');
+lines.push('| 摘要数 | 内容 |');
+lines.push('|---|---|');
+for (const g of text.sort((a,b)=>b.ids.length-a.ids.length).slice(0,20)) lines.push(`| ${g.ids.length} | ${g.value.replace(/\|/g,'/').replace(/\n/g,' ').slice(0,70)} |`);
+fs.writeFileSync('tmp/fact-nodes-report.md', lines.join('\n'), 'utf8');
+console.log(lines.join('\n'));

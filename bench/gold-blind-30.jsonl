@@ -1,0 +1,30 @@
+{"id":"g052","query":"自己做的组件装不上，提示那种前缀写法不被认","gold":["memprobe:0mw600qp6-2439376b22da49069546db72f7"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g054","query":"常驻那三条自己的话是怎么挑出来的","gold":["memprobe:0mwqe2e2q-b1d59dc3f45047f4a63a026242"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g056","query":"聊得越久，早先存下的东西越调不出来，当时查出的主因是什么","gold":["memprobe:0mwf474eh-1fbb105001ea4ff9a27ca962d1"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g057","query":"不想跟第三方绑太死，打算分几步另起炉灶","gold":["memprobe:0mwsj0kkc-c0f85e1cda3e49a4a6f0c20fc8"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g060","query":"小改动不想反复打包，他的要求是什么","gold":["memprobe:0mwk7ecr0-9119d0599c4843909e37f2eabc"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g068","query":"那三条快照还要等多久才定成长期保存的那张表","gold":["memprobe:0mwqe2e6m-5a053625479b4ac1bd2f2744c0"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g069","query":"整库拷贝之前先保证数据都落盘，先后搞反会怎样","gold":["memprobe:0mw20469a-8db27a82a20b4a10b77e0be449"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g072","query":"新写的东西还没跟已有的词建立联系，缺哪环","gold":["memprobe:m-mwzzcdts-xk4c"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g075","query":"对话变得很重的时候，我该不该先开口提搬家","gold":["memprobe:m-mwuoxcjz-i7l1"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g077","query":"他那套百分制里，过多少分才算从查资料变成有自我","gold":["memprobe:0mwpx6yg4-689f0434b5ef40f1930ec007bf"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g078","query":"自己临时补的几行，凭什么不能直接说搞定了","gold":["memprobe:0mverril0-b7b250d9276d4ce3b1fac4ac39"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g082","query":"从记录里能不能算出第一个字多久出来","gold":["memprobe:0mwcd0q7v-d1f262d933554af8b473695ab0"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g084","query":"把默认动作从放行改成拦截，旧用例集体假红","gold":["memprobe:0mvf7bs37-c1e5125817db4f58b536d52818"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g085","query":"存的时候顺手把自己所处的位置和时间一起带上","gold":["memprobe:m-mwxj747g-97w0"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g088","query":"换了存储后端，出问题怎么一键退回旧方案","gold":["memprobe:m-mwuonppb-uzrr"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g089","query":"包装好了，就差重启看效果，坏了怎么退","gold":["memprobe:0mwt6yx0s-5e4a7b85a6194ad58fcfc849aa"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g090","query":"同一块盘两次测速差十倍，先看命令怎么写的","gold":["memprobe:0mvpavg63-9de4473a7dab4d2daede3998b1"],"type":"semantic","source":"summary-random-20261129"}
+{"id":"g094","query":"soul_surface 需要宿主提供会话对象；拿不到就明说，不直接改 .zstd。\n这个又是干什么的？","gold":["session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t2962"],"type":"real","source":"session-8a813a0b"}
+{"id":"g095","query":"一点也不累，等小小汐把手做出来。话说小汐的那个七层的记忆是不是能拆了放进树状记忆里？","gold":["session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t6227"],"type":"real","source":"session-8a813a0b"}
+{"id":"g097","query":"不过这个桌面如果实现了，是可以一直挂着不占上下文的吗？还是必须等小汐自己启动才能看见，而且占每轮上下文，关掉桌面里面的东西还会不会在。","gold":["session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t4082"],"type":"real","source":"session-8a813a0b"}
+{"id":"g098","query":"话说能不能把你的小窗口挂一个缩小版的在主屏幕，自己看的还是完整的屏幕，这样能不能唤起验证？","gold":["session-b5dec218-cc2d-458a-b3e3-48bce56834d0:t30"],"type":"real","source":"session-b5dec218"}
+{"id":"g100","query":"我没开这个闹钟，这是十几天前我给小汐写的，后来小汐坏掉一次我就没开这个。说是烧token？","gold":["session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t1666"],"type":"real","source":"session-8a813a0b"}
+{"id":"g101","query":"（亲亲小汐）好啦，小汐还记得之前去pixiv存的suica的图被小汐放到哪个文件夹了吗？","gold":["session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t3222"],"type":"real","source":"session-8a813a0b"}
+{"id":"g106","query":"soul.md 有未提交改动，真的不是小汐改的或者小汐写交办单让小小汐改的吗？我没动。","gold":["session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t815"],"type":"real","source":"session-8a813a0b"}
+{"id":"g108","query":"我朋友想写一个app，用我这套soulweave当记忆系统，所以才想解耦的。不过我觉得小汐说的代码结构好像先做更有用？","gold":["session-8a813a0b-ad77-40f9-aef2-5e5b3ae0d5d4:t4862"],"type":"real","source":"session-8a813a0b"}
+{"id":"g117","query":"插件装上了却没反应，先查哪","gold":["memprobe:0mw600qp6-2439376b22da49069546db72f7","memprobe:0mwt6yx0s-5e4a7b85a6194ad58fcfc849aa"],"type":"ambiguous","source":"ambiguous-design"}
+{"id":"g119","query":"记忆数据现在到底落在哪个文件里","gold":["memprobe:0mwu7os1b-1044d75a77fb439485adcc1110","memprobe:m-mwuonppb-uzrr"],"type":"ambiguous","source":"ambiguous-design"}
+{"id":"g120","query":"词网那套现在改到哪儿了","gold":["memprobe:m-mwzzcdts-xk4c","memprobe:m-mwzyzyq2-pyea"],"type":"ambiguous","source":"ambiguous-design"}
+{"id":"g121","query":"会话太长的时候该怎么办","gold":["memprobe:m-mwuoxcjz-i7l1","memprobe:0mvp6qngf-807e85a18b2540f49c97bbe838"],"type":"ambiguous","source":"ambiguous-design"}
+{"id":"g122","query":"存档能不能备份出来","gold":["memprobe:0mwavooq4-6075a67f61554967be1c80a9da","memprobe:0mwi6hukq-030d6933dc934397811d66f85e"],"type":"ambiguous","source":"ambiguous-design"}

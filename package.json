@@ -1,0 +1,82 @@
+{
+  "name": "@ly-ina/dsh-soulweave",
+  "version": "0.12.92",
+  "private": false,
+  "type": "module",
+  "description": "Soulweave: a small soul layer for DeepSeek Harness. Injects a token-budgeted persona/now/how-to-look-up preamble via agent/pre-step, and exposes soul_recall over an optional memory backend (builtin SQLite / meow-memory / none) plus notes, sealed segments, an optional text index and an optional rules directory. Read-only towards soul.md; only soul_persist appends to its fourth section.",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "cordis",
+    "soul",
+    "persona",
+    "memory",
+    "context"
+  ],
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "ly-ina",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ly-ina/Soulweave.git"
+  },
+  "homepage": "https://github.com/ly-ina/Soulweave#readme",
+  "bugs": {
+    "url": "https://github.com/ly-ina/Soulweave/issues"
+  },
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./core": "./core/index.mjs",
+    "./memory": "./memory/index.mjs",
+    "./storage": "./storage/index.mjs",
+    "./sdk": "./sdk.mjs",
+    "./io-node": "./io-node.mjs",
+    "./storage-node-sqlite": "./storage/node-sqlite.mjs",
+    "./client": "./panel-client.js"
+  },
+  "files": [
+    "install.mjs",
+    "NOTICE",
+    "index.js",
+    "sdk.mjs",
+    "io.mjs",
+    "io-node.mjs",
+    "path.mjs",
+    "sha256.mjs",
+    "panel-client.js",
+    "core/",
+    "memory/",
+    "storage/",
+    "adapters/",
+    "tools/",
+    "cordis.patch.yml",
+    "soul.example.md",
+    "docs/",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "check": "node check.mjs",
+    "ci": "node tools/check-layers.mjs && node check.mjs && node tools/gen-api.mjs --check && node clean-install.mjs",
+    "clean-install": "node clean-install.mjs",
+    "check-layers": "node tools/check-layers.mjs",
+    "example": "node examples/node-cli.mjs",
+    "example:sdk": "node examples/sdk-quickstart.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22.5"
+  }
+}

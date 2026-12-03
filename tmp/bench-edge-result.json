@@ -1,0 +1,3720 @@
+{
+ "configs": [
+  {
+   "name": "base",
+   "kind": "base"
+  },
+  {
+   "name": "edge-all-0.5",
+   "decay": 0.5,
+   "kinds": [
+    "co_topic",
+    "same_fact"
+   ]
+  },
+  {
+   "name": "edge-all-0.3",
+   "decay": 0.3,
+   "kinds": [
+    "co_topic",
+    "same_fact"
+   ]
+  },
+  {
+   "name": "edge-all-0.8",
+   "decay": 0.8,
+   "kinds": [
+    "co_topic",
+    "same_fact"
+   ]
+  },
+  {
+   "name": "edge-same-0.5",
+   "decay": 0.5,
+   "kinds": [
+    "same_fact"
+   ]
+  },
+  {
+   "name": "edge-topic-0.5",
+   "decay": 0.5,
+   "kinds": [
+    "co_topic"
+   ]
+  }
+ ],
+ "res": {
+  "base": [
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   }
+  ],
+  "edge-all-0.5": [
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0.5,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   }
+  ],
+  "edge-all-0.3": [
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0.5,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   }
+  ],
+  "edge-all-0.8": [
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0.5,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   }
+  ],
+  "edge-same-0.5": [
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0.5,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   }
+  ],
+  "edge-topic-0.5": [
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.2
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.25
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0.5,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.5
+   },
+   {
+    "recall": 1,
+    "hit1": 1,
+    "rr": 1
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0,
+    "hit1": 0,
+    "rr": 0
+   },
+   {
+    "recall": 0.5,
+    "hit1": 0,
+    "rr": 0.3333333333333333
+   }
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+const db = new DatabaseSync('C:/Users/Lenovo/.dsh/soulweave/soul-memory.db', { readOnly: true });
+const t = new Map(db.prepare('select id, text from summary').all().map(r=>[r.id, r.text]));
+const rows = fs.readFileSync('tmp/fact-judge.jsonl','utf8').split('\n').filter(Boolean).map(l=>JSON.parse(l));
+const hard = rows.filter(r => r.same && r.cos <= 0.88).sort((a,b)=>a.cos-b.cos);
+console.log('hard same=true (cos<=0.88):', hard.length);
+for (const r of hard.slice(0, 14)) console.log(`cos=${r.cos} [${r.why}]\n  A: ${(t.get(r.a)||'').replace(/\s+/g,' ').slice(0,100)}\n  B: ${(t.get(r.b)||'').replace(/\s+/g,' ').slice(0,100)}`);
+console.log('\n--- hard same=false (cos>=0.96) ---');
+const easyFalse = rows.filter(r => !r.same && r.cos >= 0.96).sort((a,b)=>b.cos-a.cos);
+console.log('count', easyFalse.length);
+for (const r of easyFalse.slice(0, 6)) console.log(`cos=${r.cos} [${r.why}]\n  A: ${(t.get(r.a)||'').replace(/\s+/g,' ').slice(0,100)}\n  B: ${(t.get(r.b)||'').replace(/\s+/g,' ').slice(0,100)}`);

@@ -1,0 +1,13 @@
+import { DatabaseSync } from 'node:sqlite';
+const db = new DatabaseSync('C:/Users/Lenovo/.dsh/soulweave/soul-memory.db', { readOnly: true });
+const q = (s, ...a) => db.prepare(s).all(...a);
+console.log(db.prepare("select sql from sqlite_master where name='frag'").get().sql);
+console.log('--- frag text "..." rows ---');
+for (const r of q(`select id, sid, turn, role, length(text) L, created_at from frag where text='...' limit 5`)) console.log(JSON.stringify(r));
+console.log('... count', q(`select count(*) c from frag where text='...'`)[0].c);
+console.log('... role dist', q(`select role, count(*) c from frag where text='...' group by role`));
+console.log('--- summaries on "..." ---');
+for (const r of q(`select s.id, s.text, s.zone from summary s join frag f on f.id=s.primary_frag_id where f.text='...' limit 5`)) console.log(r.zone, '|', (r.text||'').slice(0,80));
+console.log('count', q(`select count(*) c from summary s join frag f on f.id=s.primary_frag_id where f.text='...'`)[0].c);
+console.log('--- rule-injection frag: full text + role ---');
+for (const r of q(`select id, role, sid, turn, text from frag where text like '记忆库在 .dsh-meow%' limit 2`)) console.log(r.role, r.sid, r.turn, '|', r.text.slice(0,150));

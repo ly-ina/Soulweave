@@ -1,0 +1,15 @@
+import { DatabaseSync } from 'node:sqlite';
+const db = new DatabaseSync('C:/Users/Lenovo/.dsh/soulweave/soul-memory.db', { readOnly: true });
+const q = (s, ...a) => db.prepare(s).all(...a);
+console.log('--- frag text "..." rows ---');
+for (const r of q(`select id, sid, seq, role, len, source_kind from frag where text='...' limit 5`)) console.log(JSON.stringify(r));
+console.log('... count', q(`select count(*) c from frag where text='...'`)[0].c);
+console.log('... role dist', JSON.stringify(q(`select role, count(*) c from frag where text='...' group by role`)));
+console.log('... source_kind dist', JSON.stringify(q(`select source_kind, count(*) c from frag where text='...' group by source_kind`)));
+console.log('--- summaries on "..." ---');
+console.log('count', q(`select count(*) c from summary s join frag f on f.id=s.primary_frag_id where f.text='...'`)[0].c);
+for (const r of q(`select s.zone, s.text from summary s join frag f on f.id=s.primary_frag_id where f.text='...' limit 5`)) console.log(r.zone, '|', (r.text||'').slice(0,90));
+console.log('--- rule-injection frag ---');
+for (const r of q(`select role, source_kind, sid, seq, text from frag where text like '记忆库在 .dsh-meow%' limit 3`)) console.log(r.role, r.source_kind, r.sid, r.seq, '|', r.text.slice(0,140));
+console.log('--- source_kind distribution ---');
+for (const r of q(`select source_kind, count(*) c from frag group by source_kind order by c desc`)) console.log(r.source_kind, r.c);

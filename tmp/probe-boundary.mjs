@@ -1,0 +1,10 @@
+import { DatabaseSync } from 'node:sqlite';
+const db = new DatabaseSync('C:/Users/Lenovo/.dsh/soulweave/soul-memory.db', { readOnly: true });
+const q = (s, ...a) => db.prepare(s).all(...a);
+const rows = q(`select text, count(*) c, count(distinct sid) ns from frag group by text having c>1`);
+const sameSession = rows.filter(r => r.ns === 1);
+const twoSession = rows.filter(r => r.ns === 2);
+console.log('--- same-session repeats (ns=1) count', sameSession.length);
+for (const r of sameSession.sort((a,b)=>b.c-a.c).slice(0, 12)) console.log(`c=${r.c} len=${r.text.length} | ${r.text.replace(/\s+/g,' ').slice(0,75)}`);
+console.log('--- two-session repeats (ns=2) count', twoSession.length);
+for (const r of twoSession.filter(x=>x.text.length>=25).sort((a,b)=>b.c-a.c).slice(0, 12)) console.log(`c=${r.c} len=${r.text.length} | ${r.text.replace(/\s+/g,' ').slice(0,75)}`);

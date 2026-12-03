@@ -1,0 +1,34 @@
+# 依赖与运行产物
+node_modules/
+state/
+.state/
+*.log
+reload-state.json
+*.db
+*.tgz
+
+# 个人数据：人格文件、索引、笔记（不要把 memory/ 写进来——那是插件源码层）
+soul.md
+index.jsonl
+notes/
+
+# 备份与本地工作文档（不进仓库）
+*.bak*
+REPORT.md
+.pnpm-debug.log*
+
+# 本地锁文件（ops 工具产生）
+*.lock
+
+# 内部工作报告（留在 lanxi，不进仓库）
+REPORT-*.md
+HANDOFF.md
+
+REPORT*.md
+TASK-解耦.md
+# 工具产物（回填报告等）
+tools/out/
+.out/
+
+# 本地探针/实验脚本（一次性，不进仓库）
+tmp/
