@@ -4,8 +4,8 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A522.5-339933)
 ![deps](https://img.shields.io/badge/npm%20deps-0-blue)
 ![License](https://img.shields.io/badge/license-proprietary-red)
-![version](https://img.shields.io/badge/version-0.12.92-8b5cf6)
-![check](https://img.shields.io/badge/check-141%2F141-22c55e)
+![version](https://img.shields.io/badge/version-0.12.93-8b5cf6)
+![check](https://img.shields.io/badge/check-151%2F151-22c55e)
 
 > 给 DeepSeek Harness 装一层**人格 + 记忆**。
 > 自建三层索引、自建记忆图，自己跑 PPR 与 RRF——**运行时零依赖**。
@@ -98,13 +98,13 @@ rank(v) = (1-α)·p(v) + α·Σ_u w(u,v)/deg(u)·rank(u)
 
 | 项 | 现在 |
 |---|---|
-| 自检用例 | **131** 项，全绿 |
+| 自检用例 | **151** 项 + O* 11 项，全绿 |
 | 分层守卫 | `core/` `memory/` `storage/` 零 `node:` import，机械校验 |
 | API 文档 | 从源码 JSDoc 生成，`--check` 过期即红 |
-| CI | Windows / Ubuntu × Node 22 / 24 四格 |
+| CI | Windows / Ubuntu / macOS × Node 22 / 24 五格 |
 | 安装包 | `npm pack --dry-run` 每次跑 |
 
-数字都是从自己库里长出来的（截至 0.12.4）：**30 151** 条 frag · **8 013** 条 summary · **6 266** 个词 · **34 118** 条词边 · **723** 条记忆 · **5 934** 条记忆边。
+数字都是从自己库里长出来的（截至 2026-12-03）：**45 010** 条 frag · **9 557** 条 summary · **23 082** 个词 · **77 328** 条词边 · **775** 条记忆 · **5 934** 条记忆边。
 
 它不是一个 `MEMORY.md`，也不是把历史一股脑塞进 context。三层各司其职：
 **frag（原文）→ summary（压缩）→ kw（词）** 是索引，**memories** 是珍藏，**memory_edge** 是它们之间的路。
@@ -114,7 +114,7 @@ rank(v) = (1-α)·p(v) + α·Σ_u w(u,v)/deg(u)·rank(u)
 | 问题 | 魂织的做法 |
 |---|---|
 | 新会话就失忆 | `soul.md` 三节（身份 / 认知 / 禁令）首轮注入，永不丢 |
-| 旧事想不起来 | `soul_recall` 五源检索：记忆库 · 封存段 · 笔记 · 规则原文 · 原文库 |
+| 旧事想不起来 | `soul_recall` 多源检索：记忆库 · 封存段 · 笔记 · 场景卡 · 规则原文 · 原文库 |
 | 同一个错反复犯 | 被纠正的事写进 `soul.md` 的「反哺」节，长期生效 |
 | 上下文塞满无关记忆 | 只注入索引和计数，正文按需查；预算不够就按固定顺序降档 |
 | 依赖一堆插件 | 零 npm 依赖，不装 meow / 封存 / 原文库也能跑（对应源直接不注册） |
@@ -178,7 +178,7 @@ node ~/.dsh/plugins/dsh-soulweave/install.mjs
 6. 整进程重启 DSH，不是热重载。
 7. 重启后验证两件事：
    - <DSH_HOME>/soulweave/soul.log 在重启后有新的 inject 行；
-   - 14 个 soul_* 工具都在（soul_toolout 只在 biliDbPath 指向的库存在时注册）。
+   - 15 个 soul_* 工具都在（soul_toolout 只在 biliDbPath 指向的库存在时注册）。
 任何一步失败，把报错原文贴出来，不要猜着改。
 ```
 
@@ -223,8 +223,8 @@ import { parseSoul } from '@ly-ina/dsh-soulweave/core'
 
 | 入口 | 导出数 | 性质 |
 |---|---|---|
-| `soulweave/sdk` | 19 | 承诺面，改签名算 breaking |
-| `soulweave`（主入口） | 146 | 19 承诺 + 118 历史兼容 + 9 个装配/默认导出 |
+| `soulweave/sdk` | 20 | 承诺面，改签名算 breaking |
+| `soulweave`（主入口） | 31 | 20 承诺 + 11 个装配/默认导出 |
 
 主入口的额外导出是为兼容 0.5.x 旧消费者保留的，**不承诺稳定性**；新代码一律用 `soulweave/sdk`，1.0 时会移除。`check.mjs` 的 R33 把这条钉住：静态走一遍依赖图 + 独立进程加载，再断言「核心必须在、总数不许超 40」。可跑的样例见 [examples/node-cli.mjs](examples/node-cli.mjs)；完整的「建库 → 写记忆 → 写待办 → 读现状段」五步闭环见 [examples/sdk-quickstart.mjs](examples/sdk-quickstart.mjs)。
 
@@ -294,13 +294,13 @@ node scripts/build-scenes.mjs --apply                   # 重算语境中心
 
 ---
 
-## 工具（14 个）
+## 工具（15 个）
 
 **读写**
 
 | 工具 | 作用 |
 |---|---|
-| `soul_recall` | 五源检索，≤1200 字，带定位 |
+| `soul_recall` | 多源检索，≤1200 字，带定位 |
 | `soul_remember` | 写记忆的唯一入口；给 `id` 就是更新 |
 | `soul_persist` | 把被纠正过的 lesson 追加到 `soul.md` 的「反哺」节，默认 preview |
 | `soul_todo` | 列未结待办 / 标记完成 / 恢复 |
@@ -324,6 +324,8 @@ node scripts/build-scenes.mjs --apply                   # 重算语境中心
 | `soul_mood` | 读/写情绪状态（给 `mood` 就写三键） |
 | `soul_capabilities` | 能力清单 / 按本轮任务给 3–5 个建议 |
 | `soul_toolout` | 工具输出归档（库不存在时不注册） |
+| `soul_open` | 展开上一轮召回的备选 / 按摘要 id 点回原文 |
+| `soul_day` | 按天看摘要聚成的事件，每段带原文指针 |
 
 注入消息的 `source.kind` 固定是 `soul`，历史识别依赖它。
 
