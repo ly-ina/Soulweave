@@ -4,14 +4,12 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A522.5-339933)
 ![deps](https://img.shields.io/badge/npm%20deps-0-blue)
 ![License](https://img.shields.io/badge/license-proprietary-red)
-![version](https://img.shields.io/badge/version-0.12.93-8b5cf6)
+![version](https://img.shields.io/badge/version-0.12.94-8b5cf6)
 ![check](https://img.shields.io/badge/check-151%2F151-22c55e)
 
 > 给 DeepSeek Harness 装一层**人格 + 记忆**。
 > 自建三层索引、自建记忆图，自己跑 PPR 与 RRF——**运行时零依赖**。
 > 不是把聊天记录存下来，是让 AI 每次开会话先想起自己是谁，干活时知道该去哪儿翻旧账，想不起来时知道怎么找回来。
-
-![魂织架构](docs/architecture.png)
 
 DSH 开一个新会话，模型对你的全部了解就只剩当前这一屏对话。昨天定的规矩、上周骂过它的毛病，一样不剩。
 
