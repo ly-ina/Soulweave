@@ -69,6 +69,21 @@ export function remember(config, input = {}) {
       ? asInt(input.importance, corrected ? 2 : 1, 1, 4)
       : Number(existing?.importance ?? (corrected ? 2 : 1))
   const status = asText(input.status) || String(existing?.status ?? 'active')
+
+  // 2026-12-05：时效与取代。valid_from/valid_until 是毫秒时间戳或 ISO 串；
+  // valid_until 开区间（到点失效）。supersedes 是旧记忆 id，写完整条后标旧条。
+  const validFrom = builtinMemory.toTimeOrNull(input.valid_from !== undefined ? input.valid_from : existing?.valid_from)
+  const validUntil = builtinMemory.toTimeOrNull(input.valid_until !== undefined ? input.valid_until : existing?.valid_until)
+  if (validFrom != null && validUntil != null && validUntil <= validFrom) {
+    return { ok: false, text: 'soul_remember: valid_until 必须晚于 valid_from' }
+  }
+  const supersedes = asText(input.supersedes)
+  if (supersedes) {
+    if (supersedes === id) return { ok: false, text: 'soul_remember: 不能取代自己' }
+    if (!builtinMemory.getMemory(dbPath, supersedes)) {
+      return { ok: false, text: `soul_remember: supersedes 目标不存在 ${supersedes}` }
+    }
+  }
   const keywords =
     input.keywords !== undefined
       ? input.keywords
@@ -98,6 +113,8 @@ export function remember(config, input = {}) {
     source: input.source,
     why: asText(input.why) || 'remember',
     scene_id: sceneId,
+    valid_from: validFrom,
+    valid_until: validUntil,
   })
   if (!written.ok) return { ok: false, text: `soul_remember 写入失败：${written.error ?? '未知错误'}` }
 
@@ -110,6 +127,16 @@ export function remember(config, input = {}) {
     whenNote = signed?.ok
       ? `when=${JSON.stringify(when)}`
       : `when 未签上：${signed?.error ?? '未知'}`
+  }
+
+  // 取代链：新条已经落盘，再把旧条标掉。失败不回滚新条——新内容不能丢。
+  let superseded = null
+  if (supersedes) {
+    const result = builtinMemory.supersede(dbPath, supersedes, written.id)
+    if (!result.ok) {
+      return { ok: false, text: `soul_remember: 新条已写入（${written.id}），但取代失败：${result.error}` }
+    }
+    superseded = { id: result.id, supersededBy: result.supersededBy }
   }
 
   let todo = null
@@ -128,6 +155,9 @@ export function remember(config, input = {}) {
   if (project) bits.push(`project=${project}`)
   if (todo?.ok) bits.push(`todo#${todo.id}`)
   if (!todo?.ok && (kind === 'todo' || input.todo === true)) bits.push(`todo 写入失败：${todo?.error ?? '未知'}`)
+  if (superseded) bits.push(`取代 ${superseded.id} → ${superseded.supersededBy}`)
+  if (validFrom != null) bits.push(`生效=${new Date(validFrom).toISOString()}`)
+  if (validUntil != null) bits.push(`失效=${new Date(validUntil).toISOString()}`)
   if (whenNote) bits.push(whenNote)
   if (sceneId) bits.push(`scene=${sceneLabel(scene) || sceneId}`)
   return {
@@ -142,6 +172,9 @@ export function remember(config, input = {}) {
     importance,
     sceneId,
     when,
+    validFrom,
+    validUntil,
+    supersedes: superseded,
     todo: todo?.ok ? { id: todo.id, status: todo.status } : null,
     text: bits.join(' · '),
   }

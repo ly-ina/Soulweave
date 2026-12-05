@@ -379,6 +379,9 @@ const SOUL_REMEMBER_TOOL = Object.freeze({
         additionalProperties: false,
         description: '什么时候该想起这条；不传则从当前 scene 自动生成（路径目录 + 时段）',
       },
+      valid_from: { type: 'string', description: '从何时开始有效：ISO 8601 或毫秒时间戳；不传=立即' },
+      valid_until: { type: 'string', description: '到何时失效（开区间）：ISO 8601 或毫秒时间戳；不传=永久' },
+      supersedes: { type: 'string', description: '被这条取代的旧记忆 id；旧条会被标 superseded 并连一条 supersedes 边' },
       source: {
         type: 'object',
         properties: {
@@ -404,6 +407,14 @@ const SOUL_REMEMBER_TOOL = Object.freeze({
       level: { type: 'string' },
       project: { type: 'string' },
       importance: { type: 'number' },
+      validFrom: { type: ['number', 'null'] },
+      validUntil: { type: ['number', 'null'] },
+      supersedes: {
+        type: 'object',
+        properties: { id: { type: 'string' }, supersededBy: { type: 'string' } },
+        required: ['id', 'supersededBy'],
+        additionalProperties: false,
+      },
       todo: {
         type: 'object',
         properties: { id: { type: 'string' }, status: { type: 'string' } },
@@ -1018,6 +1029,9 @@ export function createTools(config, deps = {}) {
       goal: args?.goal,
       why: args?.why,
       when: args?.when,
+      valid_from: args?.valid_from,
+      valid_until: args?.valid_until,
+      supersedes: args?.supersedes,
       source: args?.source,
     })
     if (!result.ok) return { ok: false, text: String(result.text ?? 'soul_remember 失败') }

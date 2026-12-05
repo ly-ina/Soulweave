@@ -5298,6 +5298,13 @@ await test('R40', '召回记账 + 一轮备选：注入标记/单槽/清空', as
   return '记账 2 行 / injected 标记 / 备选单槽 / 清空 4 项'
 })
 
+await test('V1', '时效 / 取代链：过期与未来条不召回，supersede 后只剩新条', async () => {
+  const script = join(dirname(fileURLToPath(import.meta.url)), 'scripts', 'test-validity.mjs')
+  const out = execFileSync(process.execPath, [script], { encoding: 'utf8' })
+  assert.match(out, /PASS 20\/20/)
+  return '独立脚本 20 项全过'
+})
+
 for (const r of results) {
   const mark = r.ok ? 'PASS' : 'FAIL'
   console.log(`${mark} ${r.id.padEnd(6)} ${r.title.padEnd(width)}  ${r.detail}`)

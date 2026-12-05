@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0 — 2026-12-05
+
+**记忆有了时间和取代语义。补的是「下个月才生效」「这条已被推翻」这类表达。**
+
+- `memories` 新增 `valid_from` / `valid_until` / `superseded_by`。老库启动时幂等补列；读路径探到缺列会先做一次迁移，不会因为旧库少三列就整条降级。
+- `soul_remember` 新增 `valid_from` / `valid_until` / `supersedes`：未生效、已过期、被取代的条目不再进召回。`supersedes` 写旧条 `superseded_by` + `memory_edge` 的 `supersedes` 边；原文与版本历史不动。
+- builtin 检索口统一按「有效且未被取代」过滤：`search` / `listHeads` / `lessonHead` / `countResident` / `listPresent` / `listCorrectedLessons`。
+- README「能自证」补召回基准：gold-50 **R@5 0.750 / Hit@1 0.500 / MRR 0.588**（50 题，脚本与样本量都写明）；不再只给库规模。
+- 回归：`scripts/test-validity.mjs` 20 项（含老库缺列迁移）；`check.mjs` 152/152 + O* 11/11；`bench-recall` 10k 条 p95 0.11ms；`bench-gold` g50 复跑 0.750 / 0.500 / 0.588。
+
 ## 0.13.0 — 2026-12-05
 
 **1.0 前的信任收尾 + 死代码清理。接口定型，版本停在 0.13：不再为收缩面做 breaking 改动。**

@@ -6,7 +6,7 @@
 只列 `sdk.mjs` **显式导出**且**有 JSDoc 摘要**的 API。
 内部 API 用 `--all` 查看；公开但没写摘要的在文末列名单。
 
-统计：共 503 个导出；公开 20 个，其中 20 个有文档、0 个待补。
+统计：共 506 个导出；公开 20 个，其中 20 个有文档、0 个待补。
 
 ## `core/soul-index.mjs`
 
@@ -94,7 +94,7 @@ todo：生命周期只有 pending / done / stale。
 
 到期扫描：给「现状段 ⏰ 行」用。
 
-### `search(dbPath, words, limit)`
+### `search(dbPath, words, limit, options = {})`
 
 关键词检索：所有词都要在 title/content/keywords/project 的并集里出现； 打分 = 命中词数*10 + 标题命中*6 + importance + 近期新鲜度（30 天内 +2）。 返回结构与 meow 后端一致：{ entries:[{loc,snippet}], note }。
 

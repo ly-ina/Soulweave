@@ -12,6 +12,8 @@
 export const EDGE_TABLE = 'memory_edge'
 export const RELATION_SAME_SCENE = 'same-scene'
 export const RELATION_SAME_SOURCE = 'same-source'
+/** 取代边：a 被 b 取代（a -> b）。只用于溯源，不进 PPR 扩散。 */
+export const RELATION_SUPERSEDES = 'supersedes'
 
 const WHEN_FIELDS = ['tool', 'pathPattern', 'timeWindow']
 

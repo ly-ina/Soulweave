@@ -33,6 +33,7 @@ import {
   putTodo,
   search,
   setTodoStatus,
+  supersede,
 } from '../../memory/builtin.mjs'
 import { anchorOf, renderAnchored } from '../../memory/anchor.mjs'
 import { health, isBrokenSearchResult, renderHealth } from '../../memory/health.mjs'
@@ -75,6 +76,9 @@ const TOOLS = [
         level: { type: 'string', enum: BUILTIN_LEVELS, description: '记忆层级，默认 project' },
         title: { type: 'string', description: '标题，可省略' },
         project: { type: 'string', description: '所属项目，可省略' },
+        valid_from: { type: 'string', description: '从何时生效（ISO 8601 或毫秒），可省略' },
+        valid_until: { type: 'string', description: '到何时失效（ISO 8601 或毫秒），可省略' },
+        supersedes: { type: 'string', description: '被这条取代的旧记忆 id，可省略' },
       },
       required: ['content'],
     },
@@ -182,9 +186,15 @@ async function callTool(name, args = {}) {
         content,
         ...(args.title ? { title: String(args.title) } : {}),
         ...(args.project ? { project: String(args.project) } : {}),
+        valid_from: args.valid_from ?? null,
+        valid_until: args.valid_until ?? null,
       })
       if (saved && saved.ok === false) throw new Error(saved.error || '写入失败')
-      return { content: [{ type: 'text', text: `已写入 ${level}${saved?.id ? ` · ${saved.id}` : ''}` }] }
+      if (args.supersedes && saved?.ok !== false) {
+        const sup = supersede(DB_PATH, String(args.supersedes), saved.id)
+        if (!sup.ok) throw new Error(sup.error || '取代失败')
+      }
+      return { content: [{ type: 'text', text: `已写入 ${level}${saved?.id ? ` · ${saved.id}` : ''}${args.supersedes ? `（取代 ${args.supersedes}）` : ''}` }] }
     }
 
     case 'soul_todo': {

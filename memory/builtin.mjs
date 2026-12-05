@@ -18,6 +18,7 @@ import { createHash } from '../sha256.mjs'
 import { openDatabase } from '../storage/index.mjs'
 import { anchorOf } from './anchor.mjs'
 import { normalizeKeyword } from './keywords.mjs'
+import { upsertEdges, RELATION_SUPERSEDES } from './graph.mjs'
 
 /** 与 meow 的七层同名，便于上层逻辑不分叉。 */
 export const BUILTIN_LEVELS = Object.freeze(['soul', 'rules', 'user', 'project', 'fact', 'topic', 'lesson'])
@@ -54,7 +55,10 @@ create table if not exists memories (
   source_session text default '',
   source_turn   text default '',
   goal          text default '',
-  version       integer default 1
+  version       integer default 1,
+  valid_from    integer,
+  valid_until   integer,
+  superseded_by text
 );
 create table if not exists cues (
   id  text primary key,
@@ -174,9 +178,20 @@ export function looksLikeMeowDb(dbPath) {
 }
 
 function withDb(dbPath, fn, fallback) {
-  const db = openDb(dbPath)
+  if (!dbPath || !existsSync(dbPath)) return fallback
+  let db = openDb(dbPath)
   if (!db) return fallback
   try {
+    // 0.14 起 memories 多了三列；老库只读打开时缺列，读 SQL 会整条降级。
+    // 先探一次，缺了就转到 ensureDb 做一次迁移，再读。
+    try {
+      const cols = new Set(db.prepare('pragma table_info(memories)').all().map((row) => String(row.name)))
+      if (!cols.has('valid_from') || !cols.has('valid_until') || !cols.has('superseded_by')) {
+        db.close()
+        db = ensureDb(dbPath)
+        if (!db) return fallback
+      }
+    } catch { /* 表不存在等，交给 fn 自己处理 */ }
     return fn(db)
   } catch {
     return fallback
@@ -211,6 +226,21 @@ function withDbCreating(dbPath, fn, fallback) {
 }
 
 /** 写入/更新一条记忆。O4 的「写入并读回」就走它，也给未来的 import 工具留口子。 */
+export function toTimeOrNull(value) {
+  if (value === null || value === undefined || value === '') return null
+  if (typeof value === 'number' && Number.isFinite(value)) return value
+  const n = Number(value)
+  if (Number.isFinite(n) && n > 0) return n
+  const at = Date.parse(String(value))
+  return Number.isFinite(at) ? at : null
+}
+
+/** 有效且未被取代：检索的统一门槛。now 可注入，测试用。 */
+function liveClause(now = Date.now()) {
+  const t = Number(now) || Date.now()
+  return `status='active' and (superseded_by is null or superseded_by = '') and (valid_from is null or valid_from <= ${t}) and (valid_until is null or valid_until > ${t})`
+}
+
 function sha256Of(text) {
   return createHash('sha256').update(String(text ?? ''), 'utf8').digest('hex')
 }
@@ -223,6 +253,9 @@ const MEMORY_EXTRA_COLUMNS = [
   ['goal', "text default ''"],
   ['version', 'integer default 1'],
   ['scene_id', "text default ''"],
+  ['valid_from', 'integer'],
+  ['valid_until', 'integer'],
+  ['superseded_by', "text default ''"],
 ]
 
 /**
@@ -311,6 +344,9 @@ export function putMemory(dbPath, memory = {}) {
       goal: String(pick('goal', '')),
       version: Number(existing?.version ?? 1),
       scene_id: String(pick('scene_id', '')),
+      valid_from: toTimeOrNull(memory.valid_from !== undefined ? memory.valid_from : existing?.valid_from),
+      valid_until: toTimeOrNull(memory.valid_until !== undefined ? memory.valid_until : existing?.valid_until),
+      superseded_by: String(pick('superseded_by', '') || '').trim() || null,
     }
     if (existing && String(existing.content ?? '') !== content) {
       row.version = Number(existing.version ?? 1) + 1
@@ -319,17 +355,19 @@ export function putMemory(dbPath, memory = {}) {
       ).run(row.id, Number(existing.version ?? 1), String(existing.content ?? ''), now, String(memory.why ?? 'update'))
     }
     db.prepare(
-      `insert into memories (id,title,content,keywords,importance,status,corrected,project,level,created_at,updated_at,sha,source_session,source_turn,goal,version,scene_id)
-       values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      `insert into memories (id,title,content,keywords,importance,status,corrected,project,level,created_at,updated_at,sha,source_session,source_turn,goal,version,scene_id,valid_from,valid_until,superseded_by)
+       values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
        on conflict(id) do update set title=excluded.title, content=excluded.content, keywords=excluded.keywords,
          importance=excluded.importance, status=excluded.status, corrected=excluded.corrected,
          project=excluded.project, level=excluded.level, updated_at=excluded.updated_at, sha=excluded.sha,
          source_session=excluded.source_session, source_turn=excluded.source_turn, goal=excluded.goal,
-         version=excluded.version, scene_id=excluded.scene_id`,
+         version=excluded.version, scene_id=excluded.scene_id,
+         valid_from=excluded.valid_from, valid_until=excluded.valid_until, superseded_by=excluded.superseded_by`,
     ).run(
       row.id, row.title, row.content, row.keywords, row.importance, row.status, row.corrected,
       row.project, row.level, row.created_at, row.updated_at, row.sha,
       row.source_session, row.source_turn, row.goal, row.version, row.scene_id,
+      row.valid_from, row.valid_until, row.superseded_by,
     )
     return { ok: true, id: row.id, dedup: false, version: row.version, updated: Boolean(existing), scene_id: row.scene_id }
   } catch (error) {
@@ -340,6 +378,35 @@ export function putMemory(dbPath, memory = {}) {
     } catch {
       /* ignore */
     }
+  }
+}
+
+/**
+ * 标记 oldId 被 newId 取代：写 superseded_by + 一条 supersedes 边。
+ * 被取代的条目不再进任何检索；原文和历史都留着。
+ */
+export function supersede(dbPath, oldId, newId, { now = Date.now() } = {}) {
+  const from = String(oldId ?? '').trim()
+  const to = String(newId ?? '').trim()
+  if (!from || !to) return { ok: false, error: 'supersedes 需要旧 id 和新 id' }
+  if (from === to) return { ok: false, error: 'supersedes 的旧 id 和新 id 不能相同' }
+  const db = ensureDb(dbPath)
+  if (!db) return { ok: false, error: '无法创建 builtin 库' }
+  try {
+    if (!db.prepare('select id from memories where id=?').get(from)) {
+      return { ok: false, error: `supersedes 目标不存在：${from}` }
+    }
+    if (!db.prepare('select id from memories where id=?').get(to)) {
+      return { ok: false, error: `supersedes 的新条目不存在：${to}` }
+    }
+    db.prepare('update memories set superseded_by=?, updated_at=? where id=?').run(to, Number(now), from)
+    const edge = upsertEdges(db, [{ a: from, b: to, relation: RELATION_SUPERSEDES, weight: 1 }], { now })
+    if (!edge.ok) return { ok: false, error: edge.error }
+    return { ok: true, id: from, supersededBy: to }
+  } catch (error) {
+    return { ok: false, error: String(error?.message ?? error) }
+  } finally {
+    try { db.close() } catch { /* ignore */ }
   }
 }
 
@@ -606,7 +673,7 @@ export function lessonHead(dbPath) {
       try {
         const row = db
           .prepare(
-            "select content from memories where status='active' and level='lesson' order by importance desc, updated_at desc limit 1",
+            `select content from memories where ${liveClause()} and level='lesson' order by importance desc, updated_at desc limit 1`,
           )
           .get()
         return clipText(String(row?.content ?? '').replace(/\s+/g, ' ').trim(), 40)
@@ -624,10 +691,10 @@ export function countResident(dbPath) {
     (db) => {
       const one = (sql, ...args) => Number(db.prepare(sql).get(...args)?.c ?? 0)
       return (
-        one("select count(*) c from memories where status='active' and level='soul'") +
-        one("select count(*) c from memories where status='active' and level='user'") +
+        one(`select count(*) c from memories where ${liveClause()} and level='soul'`) +
+        one(`select count(*) c from memories where ${liveClause()} and level='user'`) +
         one(
-          "select count(*) c from memories where status='active' and level='rules' and importance>=2 and (project is null or trim(project) in ('','全局') or lower(trim(project))='global')",
+          `select count(*) c from memories where ${liveClause()} and level='rules' and importance>=2 and (project is null or trim(project) in ('','全局') or lower(trim(project))='global')`,
         )
       )
     },
@@ -700,7 +767,7 @@ export function listPresent(dbPath, options = {}) {
       const memories = db
         .prepare(
           `select content from memories
-           where status='active' and level='project' and lower(trim(project))=lower(?)
+           where ${liveClause()} and level='project' and lower(trim(project))=lower(?)
            order by updated_at desc limit ?`,
         )
         .all(project, limit)
@@ -708,7 +775,7 @@ export function listPresent(dbPath, options = {}) {
         .filter(Boolean)
       const searchable = Number(
         db
-          .prepare("select count(*) c from memories where status='active' and level in ('fact','lesson','topic')")
+          .prepare(`select count(*) c from memories where ${liveClause()} and level in ('fact','lesson','topic')`)
           .get()?.c ?? 0,
       )
       return { project, pending, memories, searchable }
@@ -724,7 +791,7 @@ export function countSearchable(dbPath) {
     (db) =>
       Number(
         db
-          .prepare("select count(*) c from memories where status='active' and level in ('fact','lesson','topic')")
+          .prepare(`select count(*) c from memories where ${liveClause()} and level in ('fact','lesson','topic')`)
           .get()?.c ?? 0,
       ),
     0,
@@ -740,7 +807,7 @@ export function listHeads(dbPath, limit = 3) {
       const rows = db
         .prepare(
           `select content, importance from memories
-           where status='active' and importance>=3 and level in ('rules','lesson')
+           where ${liveClause()} and importance>=3 and level in ('rules','lesson')
            order by importance desc, updated_at desc limit ?`,
         )
         .all(limit)
@@ -784,16 +851,16 @@ function snippet(text, words, size = 90) {
  * 打分 = 命中词数*10 + 标题命中*6 + importance + 近期新鲜度（30 天内 +2）。
  * 返回结构与 meow 后端一致：{ entries:[{loc,snippet}], note }。
  */
-export function search(dbPath, words, limit) {
+export function search(dbPath, words, limit, options = {}) {
   const list = (Array.isArray(words) ? words : [words]).map((word) => String(word ?? '').toLowerCase()).filter(Boolean)
   if (list.length === 0) return { entries: [], note: '查询为空', degraded: false }
   return withDbCreating(
     dbPath,
     (db) => {
+      const now = Number(options.now) || Date.now()
       const rows = db
-        .prepare("select id,title,content,keywords,project,importance,level,updated_at from memories where status='active'")
+        .prepare(`select id,title,content,keywords,project,importance,level,updated_at from memories where ${liveClause(now)}`)
         .all()
-      const now = Date.now()
       const scored = []
       for (const row of rows) {
         const title = String(row.title ?? '')
@@ -862,7 +929,7 @@ export function listCorrectedLessons(dbPath, limit = 10) {
       db
         .prepare(
           `select id,title,content,project,created_at from memories
-           where level='lesson' and corrected=1 and status='active'
+           where level='lesson' and corrected=1 and ${liveClause()}
            order by created_at asc limit ?`,
         )
         .all(limit),
