@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.1 — 2026-12-05
+
+**检索排序修正：融合不再稀释向量 top1。**
+
+- 根因：三路等权 RRF 的 R@5 0.900、Hit@1 只有 0.500——融合捞得多，却把向量已经排对的 top1 挤下去。21 道错题里没有一题是「搜不到」，全是「第一名不是答案」：用户原话、子代理通知、同主题另一条切片抢了第一。
+- 修法：`searchSummariesHybrid` 改为 pin1——向量 top1 钉死，其余名次交给 RRF + BM25 补召回。同一张 gold-50、同一次运行：Hit@1 **0.500 → 0.680**，R@5 保持 0.900；产品口径（含 BM25 路）R@5 **0.880** / Hit@1 **0.680** / MRR **0.761**。
+- bench 的查询向量改为与产品一致带 `RETRIEVAL_QUERY_INSTRUCTION`；此前 bench 低估了向量召回（Hit@1 0.580→0.680 是口径修正，不算模型提升，已在文档写明）。
+- 新增 `product` / `pin1` 臂；`bench/README.md` 补「为什么之前不准」的根因与干净对照（RRF vs pin1）。
+- 回归：`check.mjs` 153/153 + O* 11/11；`test-validity` 20/20、`test-mcp` 17/17。
+
 ## 0.14.0 — 2026-12-05
 
 **记忆有了时间和取代语义。补的是「下个月才生效」「这条已被推翻」这类表达。**
@@ -7,7 +17,7 @@
 - `memories` 新增 `valid_from` / `valid_until` / `superseded_by`。老库启动时幂等补列；读路径探到缺列会先做一次迁移，不会因为旧库少三列就整条降级。
 - `soul_remember` 新增 `valid_from` / `valid_until` / `supersedes`：未生效、已过期、被取代的条目不再进召回。`supersedes` 写旧条 `superseded_by` + `memory_edge` 的 `supersedes` 边；原文与版本历史不动。
 - builtin 检索口统一按「有效且未被取代」过滤：`search` / `listHeads` / `lessonHead` / `countResident` / `listPresent` / `listCorrectedLessons`。
-- README「能自证」补召回基准：gold-50 整体 **R@5 0.820 / Hit@1 0.580 / MRR 0.678**（50 题，脚本与样本量都写明）；不再只给库规模。
+- README「能自证」补召回基准：gold-50 整体 **R@5 0.820 / Hit@1 0.580 / MRR 0.678**（50 题，旧口径：未带检索指令；0.14.1 起统一带指令）；不再只给库规模。
 - 新增 `bench/README.md`：完整基准口径、分题型（real / semantic / ambiguous）与各策略对照，并直说「中等偏上、Hit@1 是短板、g50 与纯向量同分」。
 - 修复：MCP 入口补 IO / SQLite 驱动注册。0.13 把驱动注册交给宿主后，MCP 漏了这一步，表现是 initialize 正常、一写库就「无法创建 builtin 库」；新增 `scripts/test-mcp.mjs` 起真实 stdio 进程覆盖写入 / 时效过滤 / supersede 边，挂进 `check.mjs` V2。
 - 回归：`scripts/test-validity.mjs` 20 项 + `scripts/test-mcp.mjs` 17 项（含老库缺列迁移、MCP 全链路）；`check.mjs` 153/153 + O* 11/11；`bench-recall` 10k 条 p95 0.11ms；`bench-gold` g50 整体复跑 0.820 / 0.580 / 0.678。

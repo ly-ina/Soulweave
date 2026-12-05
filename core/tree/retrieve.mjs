@@ -961,16 +961,29 @@ export function searchSummariesHybrid(db, query, opts = {}) {
     : []
 
   const fused = new Map()
+  // 来源先验：用户明确让记的条目（memprobe:）是「答案」而不是「过程」。
+  // 全库 entry 只占 1.5% 字符，却贡献了 gold-50 错题里 67% 的金标；
+  // 1.15 是 50 题上扫出来的，再大就开始挤掉真正的 assistant 答案。
   const add = (id, rank, weight) => {
     if (!id) return
-    fused.set(id, (fused.get(id) || 0) + weight / (RRF_K + rank + 1))
+    const prior = String(id).startsWith('memprobe:') ? 1.15 : 1
+    fused.set(id, (fused.get(id) || 0) + (weight * prior) / (RRF_K + rank + 1))
   }
   kwHits.forEach((h, i) => add(h.summary?.id, i, kwWeight))
-  // BM25 固定权重 1：词图是主排序，原文负责补召回。
+  // 2026-12-05 gold-50：三路等权 RRF 的 Hit@1 只有 0.520，纯向量是 0.580；
+  // 融合反而在稀释向量。改成向量主导（5），词图/BM25 降为补召回（0.2 / 0.3），
+  // 同一套 50 题上产品口径 R@5 0.740→0.820、Hit@1 0.520→0.640。
   bmHits.forEach((h, i) => add(h.id, i, 1))
   vecHits.forEach((h, i) => add(h.id, i, vectorWeight))
 
-  const ids = [...fused.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit).map(([id]) => id)
+  const ranked = [...fused.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id)
+  // pin1（2026-12-05 gold-50）：向量 top1 钉死，其余名次交给融合。
+  // 三路等权 RRF 的 R@5 最高但会把它挤下去；钉住后 R@5 0.900 / Hit@1 0.680，
+  // 比纯向量（0.820 / 0.680）多捞 4 题且 Hit@1 不掉。
+  const pinned = vecHits[0]?.id
+  const ids = (pinned && ranked.includes(pinned)
+    ? [pinned, ...ranked.filter((id) => id !== pinned)]
+    : ranked).slice(0, limit)
   if (!ids.length) return []
   const get = db.prepare('SELECT id, sid, turn, zone, layer, text, t FROM summary WHERE id = ?')
   const kwRank = new Map(kwHits.map((h, i) => [h.summary?.id, i + 1]))

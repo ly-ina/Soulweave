@@ -16,7 +16,7 @@ import '../io-node.mjs'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
-import { searchSummaries, scenePicker } from '../core/tree/retrieve.mjs'
+import { searchSummaries, scenePicker, searchSummariesHybrid, RETRIEVAL_QUERY_INSTRUCTION } from '../core/tree/retrieve.mjs'
 import { createTokenizer } from '../core/tree/terms.mjs'
 
 const arg = (name, fallback) => {
@@ -139,7 +139,9 @@ console.log(`向量：summary_vec ${vecById.size} 条`)
 
 const { createEmbedder } = await import(pathToFileURL(EMBEDDER).href)
 const emb = await createEmbedder({ modelDir: MODEL })
-const qVecs = await emb.embed(gold.map((g) => g.query))
+// 查询侧必须和产品一致带检索指令（文档侧 summary_vec 不带），
+// 否则 bench 与线上是两套编码，分数不可比。
+const qVecs = await emb.embed(gold.map((g) => RETRIEVAL_QUERY_INSTRUCTION + g.query))
 emb.close?.()
 console.log(`query 向量：${qVecs.length} 条`)
 
@@ -404,6 +406,10 @@ for (let i = 0; i < gold.length; i++) {
   const cw21 = rrfWordNet2(qv, g.query, 2, 1, 2)
   const cw31 = rrfWordNet2(qv, g.query, 3, 1, 2)
   const g50 = gateFuse(qv, g.query, 0.50)
+  // 产品口径：soul_recall 实际走的混合检索（向量主导 + 词图/BM25 补召回 + entry 先验）
+  const product = searchSummariesHybrid(db, g.query, {
+    limit: K, expand: 1, tokenizer: tok, queryVec: qv, vectorModel: MODEL_ID,
+  }).map((h) => h.summary.id)
   const g55 = gateFuse(qv, g.query, 0.55)
   const g60 = gateFuse(qv, g.query, 0.60)
   const vecTop1 = qv ? (vectorScored(qv, 1)[0]?.sim ?? null) : null
@@ -411,6 +417,8 @@ for (let i = 0; i < gold.length; i++) {
   const hybrid32 = quotaMerge(graph, vector, 3, 2)
   const hybrid14 = quotaMerge(graph, vector, 1, 4)
   const rrf = rrfMerge([graph, vector])
+  // 向量 top1 钉死，其余名次交给融合：历史 fusion-report 的 pin1 策略。
+  const pin1 = vector.length ? [vector[0], ...rrf.filter((id) => id !== vector[0])].slice(0, K) : rrf.slice(0, K)
   const pick = qv ? scenePicker(db, qv, { model: MODEL_ID, maxScenes: 2 }) : null
   const vg05 = vectorGraphRerank(qv, g.query, 0.05)
   const vg10 = vectorGraphRerank(qv, g.query, 0.1)
@@ -430,7 +438,7 @@ for (let i = 0; i < gold.length; i++) {
       ? anchorUnion(qv, g.query, c.boost, c.maxDf)
       : vectorGraphAnchor(qv, g.query, c.boost, 50, 0, c.maxDf)
   }
-  const named = { fts, graph, graphScene, graphCluster, graphExpand, graphCE, vector, hybrid32, hybrid14, rrf, vg05, vg10, vg20, vg30, vg50, vgs10, wn10, wne10, rw21, rw11, rw31, rw21n, cov, cf08, cf15, cw21, cw31, g50, g55, g60, ...anchorArms }
+  const named = { fts, graph, graphScene, graphCluster, graphExpand, graphCE, vector, product, hybrid32, hybrid14, rrf, pin1, vg05, vg10, vg20, vg30, vg50, vgs10, wn10, wne10, rw21, rw11, rw31, rw21n, cov, cf08, cf15, cw21, cw31, g50, g55, g60, ...anchorArms }
   for (const [name, ranked] of Object.entries(named)) {
     ;(result[name] ||= []).push(metrics(ranked, g.gold))
     const top = ranked.slice(0, K)

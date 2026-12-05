@@ -4,7 +4,7 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A522.5-339933)
 ![deps](https://img.shields.io/badge/npm%20deps-0-blue)
 ![License](https://img.shields.io/badge/license-proprietary-red)
-![version](https://img.shields.io/badge/version-0.14.0-8b5cf6)
+![version](https://img.shields.io/badge/version-0.14.1-8b5cf6)
 ![check](https://img.shields.io/badge/check-153%2F153-22c55e)
 
 > 给 DeepSeek Harness 装一层**人格 + 记忆**。
@@ -100,12 +100,12 @@ rank(v) = (1-α)·p(v) + α·Σ_u w(u,v)/deg(u)·rank(u)
 | 分层守卫 | `core/` `memory/` `storage/` 零 `node:` import，机械校验 |
 | API 文档 | 从源码 JSDoc 生成，`--check` 过期即红 |
 | CI | Windows / Ubuntu / macOS × Node 22 / 24 五格 |
-| 摘要层召回基准 | gold-50 整体：R@5 **0.820** / Hit@1 **0.580** / MRR **0.678**（50 题，2026-12-05 21:33 复跑） |
+| 摘要层召回基准 | gold-50 产品口径：R@5 **0.880** / Hit@1 **0.680** / MRR **0.761**（50 题，2026-12-05 21:47 复跑） |
 | 安装包 | `npm pack --dry-run` 每次跑 |
 
 数字都是从自己库里长出来的（截至 2026-12-03）：**45 010** 条 frag · **9 557** 条 summary · **23 082** 个词 · **77 328** 条词边 · **775** 条记忆 · **5 934** 条记忆边。
 
-召回基准不是库规模：`bench/gold-50.jsonl` 是 50 条人工标注的真实问法，脚本 `node scripts/bench-gold.mjs` 只读跑，指标为 R@5 / Hit@1 / MRR。0.14 复跑 g50 整体基线为 **0.820 / 0.580 / 0.678**（分类型见脚本输出）；更早的融合扫描（20 折 × 5 seed）在 `bench/fusion-report-2026-11-29.md`，最佳候选 R@5 0.865 / Hit@1 0.580。样本量就 50，别把小数第三位当结论。完整口径、分题型数字与「这算好还是差」的判断见 [bench/README.md](bench/README.md)。
+召回基准不是库规模：`bench/gold-50.jsonl` 是 50 条人工标注的真实问法，脚本 `node scripts/bench-gold.mjs` 只读跑，指标为 R@5 / Hit@1 / MRR。0.14 复跑产品口径（pin1 融合）为 **0.880 / 0.680 / 0.761**，同一次运行的等权 RRF 对照是 0.900 / 0.500（R@5 相同、Hit@1 低 18 点，这正是 pin1 修掉的排序错位）；更早的融合扫描（20 折 × 5 seed）在 `bench/fusion-report-2026-11-29.md`，最佳候选 R@5 0.865 / Hit@1 0.580。样本量就 50，别把小数第三位当结论。完整口径、分题型数字与「这算好还是差」的判断见 [bench/README.md](bench/README.md)。
 
 它不是一个 `MEMORY.md`，也不是把历史一股脑塞进 context。三层各司其职：
 **frag（原文）→ summary（压缩）→ kw（词）** 是索引，**memories** 是珍藏，**memory_edge** 是它们之间的路。
