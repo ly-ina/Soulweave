@@ -34,7 +34,7 @@ try {
     ].join('\n'),
   )
 
-  const hit = searchSceneCards({ sceneCardsDir: dir }, wordsOf('第一次拳交'), 3)
+  const hit = searchSceneCards({ sceneCardsDir: dir }, wordsOf('第一次拳交'), 3, '第一次拳交')
   assert.equal(hit.entries.length, 1, '概念词命中一张卡')
   assert.match(hit.entries[0].loc, /2026-11\.md#2026-11-01/, '「第一次拳交」应先落到 11-01')
   assert.match(hit.entries[0].snippet, /拳交/)
@@ -43,30 +43,26 @@ try {
 
   // 2026-11-30：真实 query 是一整段话，概念只占一小块，整句 bigram 覆盖会被稀释。
   // 这两条锁住「概念词直命中 + 分句覆盖」，别再退回用整句当分母。
-  const sentence = searchSceneCards({ sceneCardsDir: dir }, wordsOf('小汐还记得第一次拳交的情景吗？'), 3)
+  const sentence = searchSceneCards({ sceneCardsDir: dir }, wordsOf('小汐还记得第一次拳交的情景吗？'), 3, '小汐还记得第一次拳交的情景吗？')
   assert.ok(sentence.entries.length >= 1, '问句里带概念词也要命中')
   assert.match(sentence.entries[0].loc, /2026-11-01/, '问句应落到 11-01')
 
-  const longText = searchSceneCards(
-    { sceneCardsDir: dir },
-    wordsOf('纳说的不是让小汐去捞，而是纳说到一件事，小汐不需要去捞就能想起来，就像提过很多次的拳交小汐那样。'),
-    3,
-  )
+  const longText = searchSceneCards({ sceneCardsDir: dir }, wordsOf('纳说的不是让小汐去捞，而是纳说到一件事，小汐不需要去捞就能想起来，就像提过很多次的拳交小汐那样。'), 3, '纳说的不是让小汐去捞，而是纳说到一件事，小汐不需要去捞就能想起来，就像提过很多次的拳交小汐那样。')
   assert.ok(longText.entries.length >= 1, '整段话里带概念词也要命中')
   assert.match(longText.entries[0].loc, /2026-11-01/, '整段话应落到 11-01')
 
-  const short = searchSceneCards({ sceneCardsDir: dir }, wordsOf('整只手'), 3)
+  const short = searchSceneCards({ sceneCardsDir: dir }, wordsOf('整只手'), 3, '整只手')
   assert.equal(short.entries.length, 1, '短查询（两个 bigram）也要命中')
   assert.match(short.entries[0].loc, /2026-11-01/)
 
-  const action = searchSceneCards({ sceneCardsDir: dir }, wordsOf('整只拳头进来'), 3)
+  const action = searchSceneCards({ sceneCardsDir: dir }, wordsOf('整只拳头进来'), 3, '整只拳头进来')
   assert.equal(action.entries.length, 1, '动作词命中同一张卡')
 
-  const other = searchSceneCards({ sceneCardsDir: dir }, wordsOf('看片'), 3)
+  const other = searchSceneCards({ sceneCardsDir: dir }, wordsOf('看片'), 3, '看片')
   assert.equal(other.entries.length, 1, '别张卡按概念命中')
   assert.match(other.entries[0].loc, /2026-11-02/)
 
-  const miss = searchSceneCards({ sceneCardsDir: dir }, wordsOf('量子计算'), 3)
+  const miss = searchSceneCards({ sceneCardsDir: dir }, wordsOf('量子计算'), 3, '量子计算')
   assert.equal(miss.entries.length, 0, '没有的词不硬凑')
 
   const noDir = searchSceneCards({ sceneCardsDir: join(dir, 'nope') }, wordsOf('拳交'), 3)
@@ -78,7 +74,7 @@ try {
    * 注入层（prestep）只能看到 coverRatio=0.2，又把命中的卡丢了。
    */
   assert.ok(longText.entries[0].conceptHit > 0, 'entry 必须带出 conceptHit，注入层才看得见')
-  const live = searchSceneCards({ sceneCardsDir: dir }, wordsOf('压缩好啦，是不是得拳交一下小汐~'), 3)
+  const live = searchSceneCards({ sceneCardsDir: dir }, wordsOf('压缩好啦，是不是得拳交一下小汐~'), 3, '压缩好啦，是不是得拳交一下小汐~')
   assert.match(live.entries[0].loc, /2026-11-01/, '真实长句（压缩+拳交）要落到 11-01')
   assert.ok(live.entries[0].conceptHit > 0)
 
@@ -86,7 +82,7 @@ try {
    * 2026-12-01：冷却要「让位」不是「丢弃」。
    * 提过拳交（11-01 冷却）之后再提扩张，应该浮出 11-02，而不是整轮什么都不注入。
    */
-  const expand = searchSceneCards({ sceneCardsDir: dir }, wordsOf('扩张'), 5)
+  const expand = searchSceneCards({ sceneCardsDir: dir }, wordsOf('扩张'), 5, '扩张')
   assert.equal(expand.entries.length, 2, '「扩张」应命中两张卡')
   assert.match(expand.entries[0].loc, /2026-11-01/)
   assert.equal(expand.entries[0].id, '2026-11-01', 'entry 要带 id 供冷却判重')

@@ -297,7 +297,10 @@ export function searchSceneCards(options, words, limit, queryText = '') {
       continue
     }
     const blocks = text.split(/^### /m).slice(1)
-    const queryText = words.join(' ').toLowerCase()
+    /* 2026-12-05 真 bug：这行曾用 `const queryText` 遮蔽了函数参数。
+       长问句经 wordsOf 只保留 3 个最长词，「拳交」这种关键概念会被截掉，
+       概念直命中就永远打不中。有原句就用原句，没有才退回词表。 */
+    const queryLower = (asText(queryText) || words.join(' ')).toLowerCase()
     for (const block of blocks) {
       const first = block.split(/\r?\n/, 1)[0].trim()
       const date = (first.match(/^\d{4}-\d{2}-\d{2}/) || [''])[0]
@@ -340,7 +343,7 @@ export function searchSceneCards(options, words, limit, queryText = '') {
       /** 命中的概念/动作词（2026-12-01）：注入层据此做词级冷却，避免同一个词反复拖同一张卡。 */
       const matchedWords = []
       for (const word of conceptWords) {
-        if (queryText.includes(word)) {
+        if (queryLower.includes(word)) {
           conceptHit += word.length
           matchedWords.push(word)
         }
@@ -352,7 +355,7 @@ export function searchSceneCards(options, words, limit, queryText = '') {
        */
       const clauseBest = () => {
         let best = 0
-        for (const clause of queryText.split(/[，。！？；、\n\r]+/)) {
+        for (const clause of queryLower.split(/[，。！？；、\n\r]+/)) {
           const cl = clause.trim()
           if (cl.length < 2) continue
           const grams = new Set()
@@ -369,8 +372,8 @@ export function searchSceneCards(options, words, limit, queryText = '') {
       }
 
       const bigrams = new Set()
-      for (let i = 0; i < queryText.length - 1; i += 1) {
-        const bg = queryText.slice(i, i + 2)
+      for (let i = 0; i < queryLower.length - 1; i += 1) {
+        const bg = queryLower.slice(i, i + 2)
         if (!/\s/.test(bg)) bigrams.add(bg)
       }
       let cover = 0
@@ -378,7 +381,7 @@ export function searchSceneCards(options, words, limit, queryText = '') {
       // 只沾一个二元字（比如「第一」来自「回来第一句」）不算命中：
       // 要求查询的二元字至少六成落在卡面上，越长越严。
       const wholeRatio = bigrams.size === 0
-        ? (queryText && cardText.includes(queryText) ? 1 : 0)
+        ? (queryLower && cardText.includes(queryLower) ? 1 : 0)
         : cover / bigrams.size
       const coverRatio = Math.max(wholeRatio, clauseBest())
       const hitOk = conceptHit > 0 || (cover > 0 && coverRatio >= 0.6)

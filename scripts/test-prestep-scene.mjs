@@ -8,12 +8,15 @@ import { createPreStepHandler } from '../adapters/dsh/prestep.mjs'
 import { pickUserTexts } from '../core/triggers.mjs'
 
 const root = mkdtempSync(join(tmpdir(), 'soul-prestep-'))
+/* 卡日期必须落在场景卡默认时间窗内：写死日期会随真实时间过期（2026-11-01 已过窗）。 */
+const d = new Date()
+const DAY = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 const notes = join(root, 'notes')
 mkdirSync(join(notes, 'scene-cards'), { recursive: true })
 writeFileSync(join(root, 'soul.md'), '# 魂引\n\n## 人格\n- 测试人格\n')
 writeFileSync(
-  join(notes, 'scene-cards', '2026-11-01.md'),
-  ['### 2026-11-01 · 测试卡', '- 概念：拳交 / 扩张', '- 动作：测试动作', '- 一句话：测试一句话', '- 原文：> 原文摘录'].join('\n'),
+  join(notes, 'scene-cards', `${DAY}.md`),
+  [`### ${DAY} · 测试卡`, '- 概念：拳交 / 扩张', '- 动作：测试动作', '- 一句话：测试一句话', '- 原文：> 原文摘录'].join('\n'),
 )
 
 const config = normalizeConfig({
