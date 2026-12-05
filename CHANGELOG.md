@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0 — 2026-12-05
+
+**1.0 前的信任收尾 + 死代码清理。接口定型，版本停在 0.13：不再为收缩面做 breaking 改动。**
+
+- 恢复演练：`scripts/test-restore.mjs` 用 `VACUUM INTO` 给真库拍快照，再把快照当恢复库验收（完整性 / 核心表行数 / 可写 / 重开）。真库 507 MB 实测通过。
+- schema 版本门：`ensureTreeSchema` 读 `TREE_SCHEMA_VERSION`；高版本库拒绝写入并抛 `SOULWEAVE_SCHEMA_TOO_NEW`，不覆盖原版本号；旧库迁移留 `schema_migrated_from`。新增 `scripts/test-schema-version.mjs`。
+- 删除已关闭方向死代码：`core/tree/grow.mjs`、`rooms.mjs`、`matrix.mjs`、`fact-key.mjs`（813 行，全仓无人 import）。结论留在 `docs/CLOSED-DIRECTIONS.md`。
+- 修场景卡长问句命中：`core/recall.mjs` 里 `const queryText` 遮蔽函数参数，`wordsOf()` 只留 3 个最长词，关键概念被截掉；改为有原句用原句。`test-prestep-scene` / `test-scene-cards` 恢复全绿。
+- 删除 root `panel.js` 旧副本（`apply.mjs` 用的是 `adapters/dsh/panel.js`）。
+- 文档口径：主入口额外导出不再计划移除，但始终不承诺稳定性。
+
 ## 0.12.94 — 2026-12-03
 
 **删掉 README 顶部的架构图。**

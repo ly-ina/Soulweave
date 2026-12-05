@@ -4,7 +4,7 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A522.5-339933)
 ![deps](https://img.shields.io/badge/npm%20deps-0-blue)
 ![License](https://img.shields.io/badge/license-proprietary-red)
-![version](https://img.shields.io/badge/version-0.12.94-8b5cf6)
+![version](https://img.shields.io/badge/version-0.13.0-8b5cf6)
 ![check](https://img.shields.io/badge/check-151%2F151-22c55e)
 
 > 给 DeepSeek Harness 装一层**人格 + 记忆**。
@@ -224,7 +224,7 @@ import { parseSoul } from '@ly-ina/dsh-soulweave/core'
 | `soulweave/sdk` | 20 | 承诺面，改签名算 breaking |
 | `soulweave`（主入口） | 31 | 20 承诺 + 11 个装配/默认导出 |
 
-主入口的额外导出是为兼容 0.5.x 旧消费者保留的，**不承诺稳定性**；新代码一律用 `soulweave/sdk`，1.0 时会移除。`check.mjs` 的 R33 把这条钉住：静态走一遍依赖图 + 独立进程加载，再断言「核心必须在、总数不许超 40」。可跑的样例见 [examples/node-cli.mjs](examples/node-cli.mjs)；完整的「建库 → 写记忆 → 写待办 → 读现状段」五步闭环见 [examples/sdk-quickstart.mjs](examples/sdk-quickstart.mjs)。
+主入口的额外导出是为兼容 0.5.x 旧消费者保留的，**不承诺稳定性**；新代码一律用 `soulweave/sdk`。0.13 起不再计划移除这些导出——没有 npm 外部消费者，收缩面只会带来无收益的 breaking 改动；它们会一直保留，但**始终不在承诺面内**。`check.mjs` 的 R33 把这条钉住：静态走一遍依赖图 + 独立进程加载，再断言「核心必须在、总数不许超 40」。可跑的样例见 [examples/node-cli.mjs](examples/node-cli.mjs)；完整的「建库 → 写记忆 → 写待办 → 读现状段」五步闭环见 [examples/sdk-quickstart.mjs](examples/sdk-quickstart.mjs)。
 
 ---
 
@@ -392,7 +392,7 @@ CI 跑以上四项 + `npm pack --dry-run`，矩阵 Windows / Ubuntu × Node 22 /
 
 ### 分层约束（改代码前先看这条）
 
-`core/`、`memory/`、`storage/` **一律不许 `import 'node:*'`** —— 1.0 起连 `path` / `crypto` / `url` 也不许，
+`core/`、`memory/`、`storage/` **一律不许 `import 'node:*'`** —— 0.13 起已全部做到，连 `path` / `crypto` / `url` 也不许，
 也不许直接读 `process.env`。宿主能力统一走仓库根的 `io.mjs`：
 
 ```js
