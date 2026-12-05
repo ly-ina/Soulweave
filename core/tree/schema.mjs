@@ -12,7 +12,31 @@
 
 export const TREE_SCHEMA_VERSION = 10
 
+/** 读库里的 schema 版本；表不存在 / 没写过 / 不是数字都返回 null。 */
+export function readTreeSchemaVersion(db) {
+  try {
+    const row = db.prepare("SELECT v FROM tree_meta WHERE k='schema_version'").get()
+    const n = Number(row?.v)
+    return Number.isFinite(n) ? n : null
+  } catch {
+    return null
+  }
+}
+
 export function ensureTreeSchema(db) {
+  const version = readTreeSchemaVersion(db)
+  /**
+   * 2026-12-05（1.0）：高版本库拒绝写入。
+   * 旧版插件不认识新版 schema，ALTER 补列救不了语义变化，硬写只会把库写坏。
+   * 明确抛错，让上层把「该升级插件」原样告诉人。
+   */
+  if (version !== null && version > TREE_SCHEMA_VERSION) {
+    const err = new Error(
+      `记忆库 schema 版本 ${version} 高于当前插件支持的 ${TREE_SCHEMA_VERSION}：请升级 Soulweave 后再用这个库（本次不会写入）。`
+    )
+    err.code = 'SOULWEAVE_SCHEMA_TOO_NEW'
+    throw err
+  }
   db.exec(`
     CREATE TABLE IF NOT EXISTS frag (
       id TEXT PRIMARY KEY,          -- sid:seq:idx
@@ -296,6 +320,9 @@ export function ensureTreeSchema(db) {
   if (!summaryCols.includes('primary_frag_id')) db.exec('ALTER TABLE summary ADD COLUMN primary_frag_id TEXT')
   if (!summaryCols.includes('primary_method')) db.exec('ALTER TABLE summary ADD COLUMN primary_method TEXT')
   if (!summaryCols.includes('primary_confidence')) db.exec('ALTER TABLE summary ADD COLUMN primary_confidence REAL')
+  if (version !== null && version < TREE_SCHEMA_VERSION) {
+    db.prepare('INSERT INTO tree_meta(k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run('schema_migrated_from', String(version))
+  }
   db.prepare('INSERT INTO tree_meta(k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v').run('schema_version', String(TREE_SCHEMA_VERSION))
 }
 
