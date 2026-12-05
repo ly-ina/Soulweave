@@ -16,6 +16,9 @@
  *   node adapters/mcp/server.mjs --db /tmp/t.db
  *   靠 stdin 喂 JSON-RPC，stdout 只出协议数据，日志一律走 stderr。
  */
+// 宿主职责：注册 IO / SQLite 驱动（0.13 起 storage 不再自带默认实现，dsh 入口在 index.js 做同样的事）
+import '../../io-node.mjs'
+import '../../storage/node-sqlite.mjs'
 import { createInterface } from 'node:readline'
 import { mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'

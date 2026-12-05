@@ -5305,6 +5305,13 @@ await test('V1', '时效 / 取代链：过期与未来条不召回，supersede �
   return '独立脚本 20 项全过'
 })
 
+await test('V2', 'MCP 宿主全链路：驱动注册、时效过滤、supersede 与边落库', async () => {
+  const script = join(dirname(fileURLToPath(import.meta.url)), 'scripts', 'test-mcp.mjs')
+  const out = execFileSync(process.execPath, [script], { encoding: 'utf8' })
+  assert.match(out, /PASS 17\/17/)
+  return '真实 stdio JSON-RPC 17 项全过'
+})
+
 for (const r of results) {
   const mark = r.ok ? 'PASS' : 'FAIL'
   console.log(`${mark} ${r.id.padEnd(6)} ${r.title.padEnd(width)}  ${r.detail}`)

@@ -5,7 +5,7 @@
 ![deps](https://img.shields.io/badge/npm%20deps-0-blue)
 ![License](https://img.shields.io/badge/license-proprietary-red)
 ![version](https://img.shields.io/badge/version-0.14.0-8b5cf6)
-![check](https://img.shields.io/badge/check-152%2F152-22c55e)
+![check](https://img.shields.io/badge/check-153%2F153-22c55e)
 
 > 给 DeepSeek Harness 装一层**人格 + 记忆**。
 > 自建三层索引、自建记忆图，自己跑 PPR 与 RRF——**运行时零依赖**。
@@ -100,12 +100,12 @@ rank(v) = (1-α)·p(v) + α·Σ_u w(u,v)/deg(u)·rank(u)
 | 分层守卫 | `core/` `memory/` `storage/` 零 `node:` import，机械校验 |
 | API 文档 | 从源码 JSDoc 生成，`--check` 过期即红 |
 | CI | Windows / Ubuntu / macOS × Node 22 / 24 五格 |
-| 摘要层召回基准 | gold-50：R@5 **0.750** / Hit@1 **0.500** / MRR **0.588**（50 题，2026-12-05 复跑） |
+| 摘要层召回基准 | gold-50 整体：R@5 **0.820** / Hit@1 **0.580** / MRR **0.678**（50 题，2026-12-05 21:33 复跑） |
 | 安装包 | `npm pack --dry-run` 每次跑 |
 
 数字都是从自己库里长出来的（截至 2026-12-03）：**45 010** 条 frag · **9 557** 条 summary · **23 082** 个词 · **77 328** 条词边 · **775** 条记忆 · **5 934** 条记忆边。
 
-召回基准不是库规模：`bench/gold-50.jsonl` 是 50 条人工标注的真实问法，脚本 `node scripts/bench-gold.mjs` 只读跑，指标为 R@5 / Hit@1 / MRR。0.14 复跑 g50 基线为 **0.750 / 0.500 / 0.588**；更早的融合扫描（20 折 × 5 seed）在 `bench/fusion-report-2026-11-29.md`，最佳候选 R@5 0.865 / Hit@1 0.580。样本量就 50，别把小数第三位当结论。
+召回基准不是库规模：`bench/gold-50.jsonl` 是 50 条人工标注的真实问法，脚本 `node scripts/bench-gold.mjs` 只读跑，指标为 R@5 / Hit@1 / MRR。0.14 复跑 g50 整体基线为 **0.820 / 0.580 / 0.678**（分类型见脚本输出）；更早的融合扫描（20 折 × 5 seed）在 `bench/fusion-report-2026-11-29.md`，最佳候选 R@5 0.865 / Hit@1 0.580。样本量就 50，别把小数第三位当结论。
 
 它不是一个 `MEMORY.md`，也不是把历史一股脑塞进 context。三层各司其职：
 **frag（原文）→ summary（压缩）→ kw（词）** 是索引，**memories** 是珍藏，**memory_edge** 是它们之间的路。
