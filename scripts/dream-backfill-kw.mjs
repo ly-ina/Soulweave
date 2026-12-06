@@ -52,7 +52,7 @@ const beforeZero = Number(
 ) || 0
 
 const ids = IDS_FILE
-  ? JSON.parse(readFileSync(IDS_FILE, 'utf8')).map(Number)
+  ? JSON.parse(readFileSync(IDS_FILE, 'utf8')).map(String)
   : db
       .prepare('SELECT s.id FROM summary s WHERE NOT EXISTS (SELECT 1 FROM kw_link l WHERE l.summary_id=s.id) ORDER BY s.id')
       .all()

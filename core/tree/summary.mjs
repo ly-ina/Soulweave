@@ -68,14 +68,28 @@ export function stripNoise(text) {
     .trim()
 }
 
+/**
+ * 旧消息里内联的思考块（`<thinking>…</thinking>`，或断在结尾没闭合的）。
+ * 这是模型的推理过程，不是它说出来的话，摘要层一律整块清掉。
+ */
+export function stripThinking(text) {
+  return String(text || '').replace(/<thinking\b[^>]*>[\s\S]*?(?:<\/thinking\s*>|$)/gi, ' ')
+}
+
 /** 系统注入块：整块不是纳说的话，连内容一起清掉（stripNoise 只去标签，内容会留下）。 */
 const INJECTED_BLOCK_RE = /<system-reminder>[\s\S]*?<\/system-reminder>/gi
 const UNCLOSED_INJECTED_RE = /<system-reminder>[\s\S]*$/i
 const CHECKPOINT_LEAD_RE = /^(This is an automatically generated checkpoint|以下(是|为).{0,12}(压缩|检查点|摘要)|##\s*(压缩|检查点))/i
 
+/** 多会话协作时宿主套的信封：`Agent session-xxx sent a message: 正文`。 */
+const AGENT_ENVELOPE_RE = /^\s*Agent\s+[^\s:]+\s+sent a message:\s*/i
+
 /** 清掉注入块，返回真正由人写的那部分。 */
 export function stripInjectedBlocks(text) {
-  return String(text || '').replace(INJECTED_BLOCK_RE, ' ').replace(UNCLOSED_INJECTED_RE, ' ')
+  return String(text || '')
+    .replace(INJECTED_BLOCK_RE, ' ')
+    .replace(UNCLOSED_INJECTED_RE, ' ')
+    .replace(AGENT_ENVELOPE_RE, '')
 }
 
 /**
@@ -237,6 +251,35 @@ function firstSentence(text, max = 130) {
 }
 
 /**
+ * 过程话：第一句常是「我先读一下文件」「I'll start by reading…」，
+ * 它不是这一轮的结果，不该占摘要的位置。命中就往后找下一句。
+ */
+const PROCESS_RE = /^(我(?:先|会先|来|这就|准备|打算|马上)|先(?:看|查|读|检查|读取|跑|运行|打开|搜)|接下来|下面我?|让我|我来|I(?:'ll| will| am going to)\b|Let me\b|First,?\s*I\b|Now,?\s*I\b|Next,?\s*I\b|We(?:'ll| will)\b|Sure[,.]?\s|Okay[,.]?\s|Alright[,.]?\s)/i
+
+/** 在一条消息里找第一句「不是过程话」的实质句子；找不到返回 ''。 */
+function firstSubstantiveSentence(text, max = 130) {
+  const s = normalizeForSummary(stripNoise(text))
+    .replace(/\r/g, '')
+    .trim()
+  if (!s) return ''
+  // 中文句末 / 换行 / 英文「句号+空白+大写」都当句子边界；不拆路径里的点。
+  const parts = s.split(/(?<=[。！？；!?;\n])|(?<=\.)\s+(?=[A-Z"'“(\[])/)
+  for (const p of parts) {
+    const one = p
+      .replace(/^[\s:：,，.。;；\-—…>」』】]+/, '')
+      .trim()
+    if (!one || /^[.…。!！?？,，;；\s]+$/.test(one)) continue
+    if (one.startsWith('<')) continue
+    if (PROCESS_RE.test(one)) continue
+    const m = one.match(/^[\s\S]*?[。！？!?；;]/)
+    const sent = (m ? m[0] : one).trim()
+    if (sent.replace(/[\s\p{P}]/gu, '').length < 8) continue
+    return cutAtBoundary(sent, max)
+  }
+  return ''
+}
+
+/**
  * 抽取式摘要。
  * 优先级：显式触发行（※记/※办/※结）> 用户首句 > 回应首句。
  *
@@ -255,7 +298,7 @@ export function extractiveSummary(messages, opts = {}) {
   // 1) 显式触发行：一条都不漏（它们是纳亲手打的标记）
   const marks = []
   for (const m of msgs) {
-    for (const line of normalizeForSummary(stripInjectedBlocks(m.text)).split('\n')) {
+    for (const line of normalizeForSummary(stripInjectedBlocks(stripThinking(m.text))).split('\n')) {
       if (/^\s*※\s*(记|办|结)/.test(line)) marks.push(line.trim().replace(/\s+/g, ' '))
     }
   }
@@ -264,20 +307,18 @@ export function extractiveSummary(messages, opts = {}) {
   // 2) 用户侧：短消息留原文（「摸摸你」这种压了反而失真），长消息取首句；
   //    压缩检查点这类注入整段跳过，只留助手侧。
   const user = msgs.find((m) => m.role === 'user')
-  const raw = normalizeForSummary(stripNoise(stripInjectedBlocks(user?.text || ''))).replace(/\s+/g, ' ').trim()
+  const raw = normalizeForSummary(stripNoise(stripInjectedBlocks(stripThinking(user?.text || '')))).replace(/\s+/g, ' ').trim()
   let lead = ''
   if (raw && raw.length <= 40) lead = raw
   else if (raw && !CHECKPOINT_LEAD_RE.test(raw)) lead = firstSentence(raw, Math.min(130, Math.floor(max * 0.6)))
 
-  // 3) 助手侧：第一句常是过程话（「反思完毕」「让我来」），这类不能当摘要——跳过它。
-  const NARRATION = /^(反思完毕|已写入|写了\s*\d*\s*条|让我|我来|好的[，,]|接下来我|先看一下|我查一下)/
-  const reply = msgs.find((m) => {
-    if (m.role !== 'assistant' && m.role !== 'summary') return false
-    const body = normalizeForSummary(stripInjectedBlocks(m.text))
-    if (!body || body.startsWith('<') || NARRATION.test(body)) return false
-    return firstSentence(body).length >= 8
-  })
-  const a = reply ? firstSentence(stripInjectedBlocks(reply.text), Math.min(110, Math.floor(max * 0.5))) : ''
+  // 3) 助手侧：跳过过程话，取第一条真正有内容的句子。
+  let a = ''
+  for (const m of msgs) {
+    if (m.role !== 'assistant' && m.role !== 'summary') continue
+    const cand = firstSubstantiveSentence(stripThinking(stripInjectedBlocks(m.text)), Math.min(110, Math.floor(max * 0.5)))
+    if (cand) { a = cand; break }
+  }
   let out = lead || a
   if (lead && a) out = `${lead} → ${a}`
   return cutAtBoundary(out, max)

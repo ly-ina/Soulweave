@@ -2995,6 +2995,27 @@ await test('T1a', '摘要层：短用户句不再吞助手内容；注入块不�
   return `短句接助手=${s1.length}字 / 闲聊=${s2}`
 })
 
+await test('T1c', '摘要层：思考块整块丢弃；英文过程话跳到下一句；Agent 信封剥掉', () => {
+  const s5 = extractiveSummary([
+    { role: 'user', text: '修一下摘要层。' },
+    { role: 'assistant', text: '<thinking>Now add smoke tests. Let me write them.</thinking>' },
+  ])
+  assert.equal(s5, '修一下摘要层。', `思考块漏进摘要：${s5}`)
+
+  const s6 = extractiveSummary([
+    { role: 'user', text: '跑一遍冒烟测试。' },
+    { role: 'assistant', text: "I'll start by reading the three reference files. The new smoke test covers the save round-trip." },
+  ])
+  assert.ok(s6.includes('save round-trip'), `过程话后的实质句没取到：${s6}`)
+  assert.ok(!s6.includes("I'll start"), `过程话没跳掉：${s6}`)
+
+  const s7 = extractiveSummary([
+    { role: 'user', text: 'Agent session-abc sent a message: 继续：把验收做完。' },
+  ])
+  assert.equal(s7, '继续：把验收做完。', `Agent 信封没剥掉：${s7}`)
+  return `思考块丢弃 / 英文过程话跳过 / 信封剥离`
+})
+
 await test('T1b', '枢纽词不当扩散跳板：有信息词时跳过，纯枢纽查询保底', () => {
   const dir = mkdtempSync(join(tmpdir(), 'hub-seed-'))
   const db = new DatabaseSync(join(dir, 'hub.db'))
