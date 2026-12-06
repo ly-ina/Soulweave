@@ -25,6 +25,8 @@ db.prepare('INSERT INTO summary VALUES (?,?,?,?,?,?,?,?)').run('sum1', 's1', 1, 
 db.prepare('INSERT INTO frag_summary VALUES (?,?)').run('f1', 'sum1')
 db.prepare('INSERT INTO kw VALUES (?,?,?,?)').run(1, '日志', '', 3)
 db.prepare('INSERT INTO kw VALUES (?,?,?,?)').run(2, '代码', '', 3)
+db.prepare('INSERT INTO kw VALUES (?,?,?,?)').run(3, '天气', '', 2)
+db.prepare('INSERT INTO kw VALUES (?,?,?,?)').run(4, '出门', '', 2)
 db.prepare('INSERT INTO kw_link VALUES (?,?,?,?)').run('sum1', 1, 1, 3)
 db.prepare('INSERT INTO kw_link VALUES (?,?,?,?)').run('sum1', 2, 1, 3)
 
@@ -32,6 +34,8 @@ db.prepare('INSERT INTO frag VALUES (?,?,?,?,?,?,?,?)').run('f2', 's2', 1, 0, 'u
 db.prepare('INSERT INTO sent VALUES (?,?,?,?)').run('sent2', 'f2', 0, 8)
 db.prepare('INSERT INTO summary VALUES (?,?,?,?,?,?,?,?)').run('sum2', 's2', 1, 'misc', 'search', '天气不错适合出门', 0, 'f2')
 db.prepare('INSERT INTO frag_summary VALUES (?,?)').run('f2', 'sum2')
+db.prepare('INSERT INTO kw_link VALUES (?,?,?,?)').run('sum2', 3, 1, 2)
+db.prepare('INSERT INTO kw_link VALUES (?,?,?,?)').run('sum2', 4, 1, 2)
 
 db.prepare('INSERT INTO frag VALUES (?,?,?,?,?,?,?,?)').run('f3', 's3', 1, 0, 'user', 0, 30, 'soulweave 里先看日志再改代码，再提交。')
 db.prepare('INSERT INTO sent VALUES (?,?,?,?)').run('sent3', 'f3', 0, 12)
@@ -74,6 +78,20 @@ expect(
 const low = searchMatrixRecall(dbPath, '天气 心情', 3)
 expect('低覆盖不注入', low.entries.length === 0 && low.suppressFallback === true, JSON.stringify(low))
 
+// 长句兜底（2026-12-06）：整句种子多，coverage 必然过不了闸；切句后单句与正文
+// 连续重合 >=6 字才注入。全程只数证据，不用相似度分数。
+const longHit = searchMatrixRecall(dbPath, '嗯呐。先看日志再改代码。明天还要早起上班。晚上别熬夜。中午吃什么好呢。', 3)
+expect('长句走切句兜底', longHit.entries.length > 0 && longHit.note.includes('切句兜底'), JSON.stringify(longHit))
+expect(
+  '切句兜底只收连续重合的证据',
+  longHit.entries.every((e) => ['sum1', 'sum3', 'sum4'].includes(e.id)),
+  JSON.stringify(longHit.entries.map((e) => e.id)),
+)
+
+// 分句各自撞一条摘要、但没有一条被两个分句同时命中，也不拼成一条。
+const crossMiss = searchMatrixRecall(dbPath, '日志和代码后天再说。天气适合出门。今天早点睡。明天还要早起上班。晚上别熬夜。', 3)
+expect('分句撞不同摘要不拼成一条', crossMiss.entries.length === 0, JSON.stringify(crossMiss))
+
 // same_fact 边存在时合并重复摘要；老库没有 fact_edge 表时原样工作。
 const db2 = new DatabaseSync(dbPath)
 db2.exec("CREATE TABLE fact_edge (a TEXT, b TEXT, kind TEXT, why TEXT, created_at INTEGER)")
@@ -88,4 +106,4 @@ expect(
 
 rmSync(dir, { recursive: true, force: true })
 if (failed) process.exit(1)
-console.log('\n召回桥 6/6 通过')
+console.log('\n召回桥 9/9 通过')

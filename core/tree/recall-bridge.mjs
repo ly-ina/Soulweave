@@ -36,6 +36,101 @@ function logRecallMiss(dbPath, payload) {
   } catch { /* 观测不能影响召回 */ }
 }
 
+/* 2026-12-06：长句兜底（确定性规则，不做分数拟合）。
+   病根：整句种子越多，coverage 的分母越大，长句必然过不了 0.4——320 条空结果里
+   320 条都是 lowCoverage。这是度量口径问题，不是阈值高低问题。
+   规则（只数证据，不算概率）：
+     1) 剥掉系统注入块（<system-reminder>…</system-reminder>、以【…】开头的整行）；
+     2) 按中英文标点切句，最多 3 段，每段至少 3 字；
+     3) 逐句召回；同一条摘要被 >=2 个不同分句命中 → 收（交叉证据）；
+     4) 只被 1 个分句命中时，要求该分句与摘要正文有 >=6 字的连续公共子串 → 收；
+     5) 其余丢弃。宁可少注入，也不注入只是撞词的。
+   只在原路径空结果时调用，正常路径零开销、零回退。 */
+function cleanInjectedText(text) {
+  return String(text || '')
+    .replace(/<system-reminder>[\s\S]*?<\/system-reminder>/gi, ' ')
+    .split('\n')
+    .filter((line) => !/^\s*【[^】]*】/.test(line))
+    .join('\n')
+}
+
+function splitRecallSentences(text) {
+  return cleanInjectedText(text)
+    .split(/[。！？!?；;\n]+/)
+    .flatMap((part) => part.split(/[，,、]+/))
+    .map((part) => part.trim())
+    .filter((part) => part.length >= 3)
+    .slice(0, 3)
+}
+
+/** 最长连续公共子串长度（中文按字）。确定性计数，不是相似度打分。 */
+function longestCommonRun(a, b) {
+  const x = String(a || '')
+  const y = String(b || '').slice(0, 800)
+  if (!x || !y) return 0
+  let prev = new Uint16Array(y.length + 1)
+  let best = 0
+  for (let i = 1; i <= x.length; i += 1) {
+    const cur = new Uint16Array(y.length + 1)
+    for (let j = 1; j <= y.length; j += 1) {
+      if (x[i - 1] === y[j - 1]) {
+        cur[j] = prev[j - 1] + 1
+        if (cur[j] > best) best = cur[j]
+      }
+    }
+    prev = cur
+  }
+  return best
+}
+
+function segmentRecall(db, query, limit, opts = {}) {
+  const sentences = splitRecallSentences(query)
+  if (!sentences.length) return []
+  const candidates = new Map()
+  for (const sentence of sentences) {
+    let hits = []
+    try {
+      hits = searchSummaries(db, sentence, {
+        limit: Math.max(limit * 8, 24),
+        expand: 1,
+        tokenizer: opts.tokenizer,
+        presence: false,
+        window: opts.window,
+      })
+    } catch { hits = [] }
+    for (const hit of hits) {
+      const s = hit.summary
+      if (!s || !s.id) continue
+      const text = String(s.text || '').trim()
+      if (!text) continue
+      const cur = candidates.get(s.id) || { summary: s, text, sentences: new Set() }
+      cur.sentences.add(sentence)
+      candidates.set(s.id, cur)
+    }
+  }
+  const picked = []
+  for (const item of candidates.values()) {
+    const cross = item.sentences.size
+    let run = 0
+    for (const sentence of item.sentences) run = Math.max(run, longestCommonRun(sentence, item.text))
+    if (cross < 2 && run < 6) continue
+    picked.push({
+      id: item.summary.id,
+      loc: `摘要#${item.summary.id}`,
+      snippet: item.text,
+      content: item.text,
+      /* 排序值只反映证据等级：交叉一句算一档，连续公共子串最多再加 20。 */
+      score: cross * 100 + Math.min(run, 20),
+      seedHits: [...item.sentences],
+      coverage: null,
+      inWindow: null,
+      fragIds: fragIdsOfSummary(db, item.summary),
+    })
+  }
+  picked.sort((a, b) => b.score - a.score)
+  return picked.slice(0, limit)
+}
+
 /** 摘要 → 片段 id 列表，主片段排最前（原文邻域从主片段往外取）。 */
 function fragIdsOfSummary(db, summary) {
   let ids = []
@@ -348,6 +443,15 @@ export function searchMatrixRecall(dbPath, query, limit = 3, opts = {}) {
       })
     }
     scored.sort((a, b) => b.score - a.score)
+    /* 原路径空结果时才走长句兜底；有结果时一个字都不动。 */
+    let segmented = false
+    if (!scored.length) {
+      const segmentHits = segmentRecall(db, query, limit, { tokenizer: tok, window })
+      if (segmentHits.length) {
+        segmented = true
+        for (const entry of segmentHits) scored.push(entry)
+      }
+    }
     const { entries: pool, note: windowNote } = preferInWindow(scored, window)
     // same_fact 合并：去重后再切片，避免重复摘要白占名额。
     const mergedPool = mergeSameFact(pool, sameFactPairsAmong(db, pool.map((entry) => entry.id)))
@@ -385,7 +489,7 @@ export function searchMatrixRecall(dbPath, query, limit = 3, opts = {}) {
       })
       return { entries: [], note: '矩阵低置信，不注入', suppressFallback: true }
     }
-    return { entries, note: `矩阵命中 ${scoredEntries.length} 条${relatedCount ? `，相关 ${relatedCount}` : ''}${windowNote}` }
+    return { entries, note: `矩阵命中 ${scoredEntries.length} 条${segmented ? '（切句兜底）' : ''}${relatedCount ? `，相关 ${relatedCount}` : ''}${windowNote}` }
   } catch (error) {
     return { entries: [], note: `矩阵召回失败：${String(error?.message ?? error)}` }
   } finally {

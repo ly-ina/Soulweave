@@ -4,7 +4,7 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A522.5-339933)
 ![deps](https://img.shields.io/badge/npm%20deps-0-blue)
 ![License](https://img.shields.io/badge/license-proprietary-red)
-![version](https://img.shields.io/badge/version-0.14.2-8b5cf6)
+![version](https://img.shields.io/badge/version-0.14.3-8b5cf6)
 ![check](https://img.shields.io/badge/check-153%2F153-22c55e)
 
 > 给 DeepSeek Harness 装一层**人格 + 记忆**。
