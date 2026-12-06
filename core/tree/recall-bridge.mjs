@@ -91,7 +91,7 @@ function segmentRecall(db, query, limit, opts = {}) {
     let hits = []
     try {
       hits = searchSummaries(db, sentence, {
-        limit: Math.max(limit * 8, 24),
+        limit: Math.max(limit * 8, 160),
         expand: 1,
         tokenizer: opts.tokenizer,
         presence: false,
@@ -386,7 +386,10 @@ export function searchMatrixRecall(dbPath, query, limit = 3, opts = {}) {
     }
 
     // 多取一些候选；不靠频次补。召回层关掉在场权重，避免双重惩罚旧摘要。
-    const hits = searchSummaries(db, String(query), { limit: Math.max(limit * 8, 24), expand: 1, tokenizer: tok, presence: false, window })
+    // 2026-12-06：候选池不能跟输出条数一起缩。`limit=3` 时池只有 24 条，
+    // 覆盖门一筛就只剩个位数；gold-92 实测池提到 160 后 R@5 0.511→0.543，
+    // 再加深到 320 不再变化（29ms/次）。160 是深度下限，不是相关性阈值。
+    const hits = searchSummaries(db, String(query), { limit: Math.max(limit * 8, 160), expand: 1, tokenizer: tok, presence: false, window })
 
     // 查询词的 IDF：稀有词命中权重高，常用词压低。
     // 覆盖用「命中词 idf 和 / 全部查询词 idf 和」，短摘要不会被绝对条数歧视。
