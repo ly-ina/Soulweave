@@ -893,6 +893,45 @@ function cosine(a, b) {
 }
 
 /**
+ * 块级向量召回（读 summary_chunk）。
+ *
+ * memprobe 平均 256 字，一条常塞好几件事；整条编码会被无关段落稀释。
+ * 按句切块后单独编码，同一 summary 只保留最高块分（父条目聚合）。
+ * 返回的仍是 summary_id，下游融合 / pin1 / 返回原文都沿用原 id 体系。
+ *
+ * @param {any} db
+ * @param {Float32Array|number[]} queryVec
+ * @param {{limit?:number, model?:string}} [opts]
+ * @returns {{id:string, chunkId:string, seq:number, score:number}[]}
+ */
+export function searchChunkVectors(db, queryVec, opts = {}) {
+  if (!queryVec) return []
+  const limit = Math.max(1, Number(opts.limit) || 10)
+  const model = opts.model || ''
+  let rows
+  try {
+    rows = model
+      ? db.prepare('SELECT chunk_id, summary_id, seq, vec FROM summary_chunk WHERE model = ?').all(model)
+      : db.prepare('SELECT chunk_id, summary_id, seq, vec FROM summary_chunk').all()
+  } catch {
+    return [] // 老库还没建分块表，静默退回纯 summary 向量
+  }
+  const q = queryVec instanceof Float32Array ? queryVec : Float32Array.from(queryVec)
+  const best = new Map()
+  for (const r of rows) {
+    const v = decodeVec(r.vec)
+    if (!v) continue
+    const s = cosine(q, v)
+    if (!(s > -1)) continue
+    const prev = best.get(r.summary_id)
+    if (!prev || s > prev.score) {
+      best.set(r.summary_id, { id: r.summary_id, chunkId: r.chunk_id, seq: r.seq, score: s })
+    }
+  }
+  return [...best.values()].sort((a, b) => b.score - a.score).slice(0, limit)
+}
+
+/**
  * 句子级向量召回（读 summary_vec，不重算全库）。向量只做补召回/排序证据，
  * 不替代词图；返回按余弦降序。
  *
@@ -956,6 +995,9 @@ export function searchSummariesHybrid(db, query, opts = {}) {
 
   const kwHits = searchSummaries(db, query, { ...opts, limit: pool, tokenizer: tok })
   const bmHits = searchFragBm25(db, query, { limit: pool, tokenizer: tok })
+  const chunkHits = opts.queryVec
+    ? searchChunkVectors(db, opts.queryVec, { limit: pool, model: opts.vectorModel })
+    : []
   const vecHits = opts.queryVec
     ? searchSummaryVectors(db, opts.queryVec, { limit: pool, model: opts.vectorModel })
     : []
@@ -975,11 +1017,18 @@ export function searchSummariesHybrid(db, query, opts = {}) {
   // 同一套 50 题上产品口径 R@5 0.740→0.820、Hit@1 0.520→0.640。
   bmHits.forEach((h, i) => add(h.id, i, 1))
   vecHits.forEach((h, i) => add(h.id, i, vectorWeight))
+  // 块级召回单独一路：只抬 memprobe 这类长条目，session 切片不参与这一路。
+  // 权重与向量路相同，不是调参，是让「答案型条目」多一条块级证据。
+  chunkHits.forEach((h, i) => add(h.id, i, vectorWeight))
 
   const ranked = [...fused.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id)
   // pin1（2026-12-05 gold-50）：向量 top1 钉死，其余名次交给融合。
   // 三路等权 RRF 的 R@5 最高但会把它挤下去；钉住后 R@5 0.900 / Hit@1 0.680，
   // 比纯向量（0.820 / 0.680）多捞 4 题且 Hit@1 不掉。
+  // 2026-12-06 试过把钉的对象改成「整条 + 块级两路证据的 RRF 第一名」，
+  // train-92 上 product Hit@1 0.489→0.402（real 组 0.690→0.381）。
+  // 原因：块级只有 memprobe 一路，memprobe 两票就抢第一，挤掉 real 组本来看对的
+  // session 答案。块级证据的职责是「把长条目推进候选」，不是「抢第一名」，故回退。
   const pinned = vecHits[0]?.id
   const ids = (pinned && ranked.includes(pinned)
     ? [pinned, ...ranked.filter((id) => id !== pinned)]

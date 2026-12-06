@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.14.2 — 2026-12-06
+
+**memprobe 长条目分块向量：train-92 上 R@5 0.685 → 0.745。**
+
+- 背景：把尺子从 gold-50 扩到 92 题（gold-train-92，已剔除 blind-30）后发现，68 条 memprobe 金标里 13 条全库向量排名在 100 名以外。根因不是排序参数：memprobe 平均 256 字、一条常塞好几件事，整条编码被无关段落稀释。
+- 新增 `scripts/build-summary-chunks.mjs`：按句末/分号/①②③ 切成 60–180 字块，写 `summary_chunk`。758 条 → 1,406 块，13 秒。
+- `retrieve.mjs` 新增 `searchChunkVectors`（同一 summary 取最高块分），块级作为第四路进 RRF，权重与向量路相同，不新增可调参数。
+- 结果（train-92，同库同口径）：product R@5 **0.685 → 0.745**，semantic 组 **0.405 → 0.541**；Hit@1 维持 0.489（pin1 仍由整条向量 top1 决定）。gold-50 上 product R@5 **0.900 → 0.940**、Hit@1 0.680 不变。
+- 失败实验已回退：把 pin1 的钉法改成「整条 + 块级两路证据的 RRF 第一名」，train-92 product Hit@1 0.489→0.402（real 组 0.690→0.381）。原因：块级只有 memprobe 一路，拿两票就抢第一，挤掉 real 组本来看对的 session 答案。块级证据的职责是「进候选」，不是「抢第一」，代码里留了注释。
+- bench 口径修正：`pin1` 不再由脚本自拼 `[vector[0], ...rrf]`，直接取 `product`；旧算法保留为 `pin1Bench` 仅供历史对照。
+- 新增 `bench/gold-train-92.jsonl`；`gold-blind-30.jsonl` 保持封存，调参期间不读。
+
 ## 0.14.1 — 2026-12-05
 
 **检索排序修正：融合不再稀释向量 top1。**

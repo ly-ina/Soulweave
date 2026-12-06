@@ -287,6 +287,19 @@ export function ensureTreeSchema(db) {
       vec BLOB NOT NULL
     );
 
+    -- 长条目分块向量（2026-12-06）：memprobe 一条常塞多件事，整条向量被稀释；
+    -- 按句切块后单独编码，检索时同 summary 取最高块分。
+    CREATE TABLE IF NOT EXISTS summary_chunk (
+      chunk_id TEXT PRIMARY KEY,
+      summary_id TEXT NOT NULL,
+      seq INTEGER NOT NULL,
+      text TEXT NOT NULL,
+      model TEXT NOT NULL,
+      dim INTEGER NOT NULL,
+      vec BLOB NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS summary_chunk_s ON summary_chunk(summary_id);
+
     CREATE TABLE IF NOT EXISTS tree_meta (
       k TEXT PRIMARY KEY,
       v TEXT

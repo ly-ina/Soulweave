@@ -418,7 +418,10 @@ for (let i = 0; i < gold.length; i++) {
   const hybrid14 = quotaMerge(graph, vector, 1, 4)
   const rrf = rrfMerge([graph, vector])
   // 向量 top1 钉死，其余名次交给融合：历史 fusion-report 的 pin1 策略。
-  const pin1 = vector.length ? [vector[0], ...rrf.filter((id) => id !== vector[0])].slice(0, K) : rrf.slice(0, K)
+  const pin1Bench = vector.length ? [vector[0], ...rrf.filter((id) => id !== vector[0])].slice(0, K) : rrf.slice(0, K)
+  // 2026-12-06：bench 自拼的 pin1 不代表产品行为——产品 pin1 在 retrieve 内部算，
+  // 且块级召回已接进融合。这里 pin1 直接取 product，旧算法留作 pin1Bench 供历史对照。
+  const pin1 = product
   const pick = qv ? scenePicker(db, qv, { model: MODEL_ID, maxScenes: 2 }) : null
   const vg05 = vectorGraphRerank(qv, g.query, 0.05)
   const vg10 = vectorGraphRerank(qv, g.query, 0.1)
@@ -438,7 +441,7 @@ for (let i = 0; i < gold.length; i++) {
       ? anchorUnion(qv, g.query, c.boost, c.maxDf)
       : vectorGraphAnchor(qv, g.query, c.boost, 50, 0, c.maxDf)
   }
-  const named = { fts, graph, graphScene, graphCluster, graphExpand, graphCE, vector, product, hybrid32, hybrid14, rrf, pin1, vg05, vg10, vg20, vg30, vg50, vgs10, wn10, wne10, rw21, rw11, rw31, rw21n, cov, cf08, cf15, cw21, cw31, g50, g55, g60, ...anchorArms }
+  const named = { fts, graph, graphScene, graphCluster, graphExpand, graphCE, vector, product, hybrid32, hybrid14, rrf, pin1, pin1Bench, vg05, vg10, vg20, vg30, vg50, vgs10, wn10, wne10, rw21, rw11, rw31, rw21n, cov, cf08, cf15, cw21, cw31, g50, g55, g60, ...anchorArms }
   for (const [name, ranked] of Object.entries(named)) {
     ;(result[name] ||= []).push(metrics(ranked, g.gold))
     const top = ranked.slice(0, K)

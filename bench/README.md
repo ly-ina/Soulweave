@@ -1,4 +1,4 @@
-# 召回基准（gold-50）
+# 召回基准（gold-50 / gold-train-92）
 
 这份文档回答一件事：**Soulweave 的记忆召回到底准不准，准到什么程度。**
 数字全部由脚本只读跑出，可复现；不引外部排行榜，也不拿不同语料的分数硬比。
@@ -7,6 +7,7 @@
 
 ```bash
 node scripts/bench-gold.mjs
+node scripts/bench-gold.mjs --gold=bench/gold-train-92.jsonl
 ```
 
 - 数据：`bench/gold-50.jsonl`，50 条人工标注的真实问法，每条给一个金标记忆 id。
@@ -15,6 +16,34 @@ node scripts/bench-gold.mjs
 - 指标：R@5（前 5 里有没有金标）、Hit@1（第一条是不是金标）、MRR（金标排名的倒数均值）、nDCG。
 - 查询向量与产品一致，带 `RETRIEVAL_QUERY_INSTRUCTION`（文档侧 `summary_vec` 不带）。
 - 每次运行会写一份 JSON 到 `E:/dsh_work/lanxi/tmp/bench-gold-<时间>.json`，含逐题明细，便于查错题。
+
+## 2026-12-06 分块实测（train-92）
+
+**为什么换尺子**：gold-50 只有 50 条、以 real 为主，看不到 memprobe 长条目的问题。`gold-120.jsonl` 里已经混进了 `gold-blind-30.jsonl` 的 30 条；拆开后得到 `gold-train-92.jsonl`（42 real / 37 semantic / 13 ambiguous），blind-30 单独封存，调参期间不读。
+
+库快照：9,790 条摘要 / 9,224 条向量 / 50,465 条原文片段 / 1,406 条分块向量。
+
+| 策略 | R@5 | Hit@1 | MRR | nDCG |
+|---|---|---|---|---|
+| product（分块前） | 0.685 | 0.489 | 0.575 | 0.601 |
+| **product（分块后）** | **0.745** | 0.489 | **0.584** | **0.623** |
+
+按题型拆 product（分块后）：
+
+| 题型 | n | R@5 | Hit@1 |
+|---|---|---|---|
+| real | 42 | 0.929 | 0.690 |
+| semantic | 37 | 0.541 | 0.297 |
+| ambiguous | 13 | 0.731 | 0.385 |
+| **整体** | **92** | **0.745** | **0.489** |
+
+**分块解决了什么、没解决什么：**
+
+- 解决：memprobe 平均 256 字，一条常塞好几件事，整条向量被稀释；块级召回后 semantic R@5 从 0.405 到 0.541。68 条 mp 金标里原本有 13 条全库向量排名在 100 名以外。
+- 没解决：Hit@1 仍由 pin1 的「整条向量 top1」决定。试过让块级证据参与抢第一，real 组反而从 0.690 掉到 0.381——块级证据负责进候选，不负责定第一。
+- gold-50 上 product R@5 从 0.900 到 0.940，Hit@1 0.680 不变：原尺子没退步。
+
+**口径修正**：`scripts/bench-gold.mjs` 里的 `pin1` 以前是脚本自拼 `[vector[0], ...rrf]`，不代表产品行为；现在直接取 `product`，旧算法保留为 `pin1Bench`。历史表格里的 pin1 数字按旧口径读。
 
 ## 2026-12-05 21:47 实测
 
@@ -71,5 +100,6 @@ node scripts/bench-gold.mjs
 
 ## 历史
 
+- 2026-12-06：memprobe 长条目分块向量（`summary_chunk`，758 条 → 1,406 块）；train-92 product R@5 0.685→0.745，gold-50 product R@5 0.900→0.940、Hit@1 0.680 不变。
 - 2026-12-05（晚）：产品融合改为 pin1（向量 top1 钉死），`soul_recall` 实际口径 R@5 0.880 / Hit@1 0.680 / MRR 0.761。
 - 2026-12-05（下午）：0.14.0 复跑，整体 g50 0.820 / 0.580 / 0.678；同时修正了 README 早前误抄分类型末组（0.750 / 0.500 / 0.588，实为 ambiguous 组）的问题。
