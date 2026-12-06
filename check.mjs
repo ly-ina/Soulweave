@@ -49,6 +49,7 @@ import { createTokenizer, clearTokenizerCache } from './core/tree/terms.mjs'
 import { searchSummaries, summaryFrags, expandTerms } from './core/tree/retrieve.mjs'
 import { parseTimeWindow } from './core/time-window.mjs'
 import { treeStats, ensureTreeSchema } from './core/tree/schema.mjs'
+import { extractiveSummary } from './core/tree/summary.mjs'
 import { rebuildExpand } from './core/tree/expand.mjs'
 import {
   measureInjections,
@@ -2926,7 +2927,10 @@ await test('T1', '树索引在线增量：turn/end 落 frag+summary+kw，注入�
   const fire = (type, seq, data) => handlers.get('session/event')({ id: 'session-t1' }, { type, seq, time: 1764000000000 + seq, data })
 
   fire('user/message', 1, { content: [{ type: 'text', text: '纳，今天把文件夹加密那块重写了，密钥放到保险柜里。' }], source: { kind: 'user' } })
-  fire('assistant/message', 2, { message: { role: 'assistant', content: [{ type: 'text', text: '嗯，文件夹加密用 AES，密钥单独存保险柜，主密码不落盘。' }] } })
+  fire('assistant/message', 2, { message: { role: 'assistant', content: [
+    { type: 'reasoning', text: '思考：这段推理绝不能进树索引。' },
+    { type: 'text', text: '嗯，文件夹加密用 AES，密钥单独存保险柜，主密码不落盘。' },
+  ] } })
   fire('turn/end', 3, {})
   fire('user/message', 4, { content: [{ type: 'text', text: '【魂引 · 人格】身份：蓝汐' }], source: { kind: 'soul' } })
   fire('turn/end', 5, {})
@@ -2942,6 +2946,8 @@ await test('T1', '树索引在线增量：turn/end 落 frag+summary+kw，注入�
   assert.equal(hits[0].summary.sid, 'session-t1', `sid 应与宿主事件一致（保留 session- 前缀）：${hits[0].summary.sid}`)
   const frags = summaryFrags(db, hits[0].summary.id)
   assert.ok(frags.length >= 2 && frags[1].text.includes('AES'), '原文片段回溯不到 assistant 一侧')
+  const allFragText = db.prepare("SELECT text FROM frag WHERE sid = 'session-t1'").all().map((r) => r.text).join('\n')
+  assert.ok(!allFragText.includes('这段推理绝不能进树索引'), 'reasoning 被当正文写进 frag 了')
 
   // R19 噪声词簇：同簇变体应一起召回（只并冗余，不并互补）
   db.prepare('INSERT OR REPLACE INTO term_cluster(term, cluster_id, size, updated_at) VALUES (?,?,?,?)').run('加密', 0, 2, 1)
@@ -2959,6 +2965,34 @@ await test('T1', '树索引在线增量：turn/end 落 frag+summary+kw，注入�
   assert.ok(offCount >= 1, 'dispose 没摘监听')
   rmSync(dir, { recursive: true, force: true })
   return `summary=${stats.summary} kw=${stats.kw} link=${stats.link}`
+})
+
+await test('T1a', '摘要层：短用户句不再吞助手内容；注入块不进口', () => {
+  const s1 = extractiveSummary([
+    { role: 'user', text: '好，那就先定 0.13 吧。文档也做一下。' },
+    { role: 'assistant', text: '版本号从 0.12.94 改成 0.13.0，README 口径一起改，CHANGELOG 补一节。' },
+  ])
+  assert.match(s1, /0\.13/, `短用户句丢了：${s1}`)
+  assert.ok(s1.includes('→') && s1.includes('README'), `助手内容没接上：${s1}`)
+
+  const s2 = extractiveSummary([
+    { role: 'user', text: '摸摸你。' },
+    { role: 'assistant', text: '抱抱。' },
+  ])
+  assert.equal(s2, '摸摸你。', `闲聊不该被硬凑：${s2}`)
+
+  const s3 = extractiveSummary([
+    { role: 'user', text: '<system-reminder>\nThe following workspace instructions are relevant.\n</system-reminder>\n把树索引的摘要层接上增量写入。' },
+    { role: 'assistant', text: '摘要层改走 buildTurnRecord，写库时立刻可检索。' },
+  ])
+  assert.ok(!s3.includes('workspace instructions'), `注入块漏进摘要：${s3}`)
+  assert.match(s3, /摘要层/, `真正内容没留下：${s3}`)
+
+  const s4 = extractiveSummary([
+    { role: 'user', text: 'This is an automatically generated checkpoint condensing an earlier span of the conversation. 用户要求继续。' },
+  ])
+  assert.equal(s4, '', `检查点被当成普通轮：${s4}`)
+  return `短句接助手=${s1.length}字 / 闲聊=${s2}`
 })
 
 await test('T1b', '枢纽词不当扩散跳板：有信息词时跳过，纯枢纽查询保底', () => {

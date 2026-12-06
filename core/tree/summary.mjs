@@ -68,6 +68,16 @@ export function stripNoise(text) {
     .trim()
 }
 
+/** 系统注入块：整块不是纳说的话，连内容一起清掉（stripNoise 只去标签，内容会留下）。 */
+const INJECTED_BLOCK_RE = /<system-reminder>[\s\S]*?<\/system-reminder>/gi
+const UNCLOSED_INJECTED_RE = /<system-reminder>[\s\S]*$/i
+const CHECKPOINT_LEAD_RE = /^(This is an automatically generated checkpoint|以下(是|为).{0,12}(压缩|检查点|摘要)|##\s*(压缩|检查点))/i
+
+/** 清掉注入块，返回真正由人写的那部分。 */
+export function stripInjectedBlocks(text) {
+  return String(text || '').replace(INJECTED_BLOCK_RE, ' ').replace(UNCLOSED_INJECTED_RE, ' ')
+}
+
 /**
  * 按自然边界切块。不硬切消息：先按空行/段落，段落还超长才按句号，最后才按字数。
  * @param {string} text
@@ -214,7 +224,7 @@ export function cutAtBoundary(s, max) {
   return `${room.trimEnd()}…`
 }
 
-function firstSentence(text, max) {
+function firstSentence(text, max = 130) {
   const s = normalizeForSummary(stripNoise(text))
     .replace(/\n+/g, ' ')
     .replace(/^[\s:：,，.。;；\-—…>」』】]+/, '')
@@ -229,6 +239,10 @@ function firstSentence(text, max) {
 /**
  * 抽取式摘要。
  * 优先级：显式触发行（※记/※办/※结）> 用户首句 > 回应首句。
+ *
+ * 2026-12-06：删掉「用户 ≤40 字就直接 return」。旧规则让 74% 的摘要只剩
+ * 用户那句「可以试试！」，助手真正说了什么一个字都不进摘要。现在短用户句
+ * 保留原文，助手侧有实质内容就接一句（用户 → 助手）。
  * @param {{role:string, text:string}[]} messages
  * @param {{max?:number}} [opts]
  * @returns {string}
@@ -241,33 +255,31 @@ export function extractiveSummary(messages, opts = {}) {
   // 1) 显式触发行：一条都不漏（它们是纳亲手打的标记）
   const marks = []
   for (const m of msgs) {
-    for (const line of normalizeForSummary(m.text).split('\n')) {
+    for (const line of normalizeForSummary(stripInjectedBlocks(m.text)).split('\n')) {
       if (/^\s*※\s*(记|办|结)/.test(line)) marks.push(line.trim().replace(/\s+/g, ' '))
     }
   }
   if (marks.length) return cutAtBoundary(marks.join('；'), max)
 
-  // 2) 短消息直接留原文（「摸摸你」这种压了反而失真）
+  // 2) 用户侧：短消息留原文（「摸摸你」这种压了反而失真），长消息取首句；
+  //    压缩检查点这类注入整段跳过，只留助手侧。
   const user = msgs.find((m) => m.role === 'user')
-  const raw = normalizeForSummary(stripNoise(user?.text || '')).replace(/\s+/g, ' ').trim()
-  if (raw && raw.length <= 40) return raw
+  const raw = normalizeForSummary(stripNoise(stripInjectedBlocks(user?.text || ''))).replace(/\s+/g, ' ').trim()
+  let lead = ''
+  if (raw && raw.length <= 40) lead = raw
+  else if (raw && !CHECKPOINT_LEAD_RE.test(raw)) lead = firstSentence(raw, Math.min(130, Math.floor(max * 0.6)))
 
-  // 3) 问答骨架：用户先开口，回应接一句。
-  // 助手第一句常是过程话（「反思完毕」「让我来」），这类不能当摘要——跳过它。
+  // 3) 助手侧：第一句常是过程话（「反思完毕」「让我来」），这类不能当摘要——跳过它。
   const NARRATION = /^(反思完毕|已写入|写了\s*\d*\s*条|让我|我来|好的[，,]|接下来我|先看一下|我查一下)/
-  const reply = msgs.find(
-    (m) =>
-      (m.role === 'assistant' || m.role === 'summary') &&
-      !NARRATION.test(normalizeForSummary(m.text)) &&
-      // <thinking>/<tool> 这类内部标签不是给人看的摘要内容
-      !normalizeForSummary(m.text).startsWith('<') &&
-      // 「没有。」「完成。」这种收尾话单独接上去毫无信息量，宁可只留用户那句
-      firstSentence(m.text).length >= 8,
-  )
-  const u = user ? firstSentence(user.text, Math.min(130, Math.floor(max * 0.6))) : ''
-  const a = reply ? firstSentence(reply.text, Math.min(110, Math.floor(max * 0.5))) : ''
-  let out = u || a
-  if (u && a) out = `${u} → ${a}`
+  const reply = msgs.find((m) => {
+    if (m.role !== 'assistant' && m.role !== 'summary') return false
+    const body = normalizeForSummary(stripInjectedBlocks(m.text))
+    if (!body || body.startsWith('<') || NARRATION.test(body)) return false
+    return firstSentence(body).length >= 8
+  })
+  const a = reply ? firstSentence(stripInjectedBlocks(reply.text), Math.min(110, Math.floor(max * 0.5))) : ''
+  let out = lead || a
+  if (lead && a) out = `${lead} → ${a}`
   return cutAtBoundary(out, max)
 }
 

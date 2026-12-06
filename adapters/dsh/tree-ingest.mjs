@@ -13,15 +13,33 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { textOfMessage } from '../../core/budget.mjs'
 import { isNoiseText } from '../../core/tree/summary.mjs'
 import { ensureTreeSchema } from '../../core/tree/schema.mjs'
 import { createTokenizer } from '../../core/tree/terms.mjs'
 import { buildTurnRecord, ingestTurn, nextTurn } from '../../core/tree/ingest.mjs'
 
+/**
+ * 只取正文 text block。`textOfMessage` 会把 reasoning 一起拼进来，
+ * 2026-12-06 实测：一条 8 字的用户消息配了 122k 字的思考碎片被切成 334 条 frag。
+ * 思考不是纳写出来的记忆（与 records.mjs 的「只认正文」同一原则），整块不收。
+ */
 function contentText(data) {
   if (!data) return ''
-  return textOfMessage(data.message ?? data).trim()
+  const message = data.message ?? data
+  if (typeof message === 'string') return message.trim()
+  const content = message?.content
+  if (typeof content === 'string') return content.trim()
+  if (!Array.isArray(content)) return ''
+  return content
+    .map((part) => {
+      if (typeof part === 'string') return part
+      if (!part || typeof part !== 'object') return ''
+      if (part.type != null && part.type !== 'text') return ''
+      return typeof part.text === 'string' ? part.text : ''
+    })
+    .filter(Boolean)
+    .join('\n')
+    .trim()
 }
 
 /**
