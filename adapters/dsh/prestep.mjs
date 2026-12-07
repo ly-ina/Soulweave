@@ -113,6 +113,8 @@ export function createPreStepHandler(options = {}) {
     : async (query, limit, ctx = {}) => {
         /* 2026-12-01：sessionKey 是「每次调用」的，闭包里拿不到——只能由调用方传进来。 */
         const sceneSessionKey = ctx.sessionKey ?? 'unknown'
+        /* 2026-12-07：场景卡不再独占——命中后继续跑矩阵，最后合并（纳：「多一条而已」）。 */
+        let sceneHit = null
         /* 2026-12-01：落空要能复盘——场景卡几张、时间窗是什么、矩阵几条，都得在 miss 那一行里。 */
         let sceneHitN = 0
         let sceneWinDesc = ''
@@ -151,13 +153,13 @@ export function createPreStepHandler(options = {}) {
             appendLog(config.logPath, logLine(now, 'scene-hit', `card=${hit.id} anchor=${hit.anchor ? 'yes' : 'no'} words=${(hit.matchedWords ?? []).join(',')} len=${(hit.snippet ?? '').length}`))
             for (const w of hit.matchedWords ?? []) termCooled.set(w, now)
             sceneTermCooled.set(sceneSessionKey, termCooled)
-            return { entries: [hit], note: '场景卡命中' }
+            sceneHit = hit
           }
           /**
            * 2026-12-01：话题锚在、只是卡在冷却里 → 这轮什么都不注入。
            * 以前会继续回退到命题矩阵，拿「卡片」「小汐」这种泛词捞一条毫不相干的记忆来凑。
            */
-          if ((scene?.entries ?? []).length > 0) return { entries: [], note: '场景卡冷却中' }
+          /* 2026-12-07：冷却中也不独占，继续让矩阵跑。 */
         } catch (error) {
           /* 场景卡读不了不影响下面两条路——但必须留痕，否则「没命中」和「抛错」分不开。 */
           appendLog(config.logPath, logLine(Date.now(), 'scene-warn', `场景卡读取失败：${error?.message ?? error}`))
@@ -171,11 +173,24 @@ export function createPreStepHandler(options = {}) {
             logLine(Date.now(), 'matrix-hit', `n=${matrix.entries.length} entity=${first.entity ? 'yes' : 'no'} origin=${first.origin ? `yes(${String(first.origin).length}字)` : 'no'} related=${matrix.entries.reduce((n, e) => n + (e.related?.length || 0), 0)} note=${clip(matrix.note || '-', 80)} id=${clip(String(first.id), 40)}`)
           )
         }
-        if (matrix && matrix.suppressFallback === true) return matrix
-        if (matrix && Array.isArray(matrix.entries) && matrix.entries.length) return matrix
+        /* 2026-12-07：场景卡与矩阵/后端合并，场景卡排最前（同一天的现场优先）。 */
+        const withScene = (result) => {
+          if (!sceneHit) return result
+          const base = Array.isArray(result?.entries) ? result.entries : []
+          const keyOf = (e) => String(e?.id ?? e?.loc ?? '')
+          if (base.some((e) => keyOf(e) === keyOf(sceneHit))) {
+            return { ...(result ?? {}), entries: base, note: `${result?.note ?? ''}·场景卡同条` }
+          }
+          return {
+            ...(result ?? {}),
+            entries: [sceneHit, ...base],
+            note: `${result?.note ?? ''}·场景卡`,
+          }
+        }
+        if (matrix && matrix.suppressFallback === true) return withScene(matrix)
+        if (matrix && Array.isArray(matrix.entries) && matrix.entries.length) return withScene(matrix)
         const legacy = await Promise.resolve(backend.search(query, limit))
-        if (legacy && Array.isArray(legacy.entries) && legacy.entries.length) return legacy
-        return legacy
+        return withScene(legacy)
       }
 
   /**
@@ -201,7 +216,19 @@ export function createPreStepHandler(options = {}) {
     if (!remembered.entries.length) return primary
     const key = (e) => String(e?.loc ?? e?.id ?? '')
     const seen = new Set(primaryEntries.map(key))
-    const merged = [...remembered.entries, ...primaryEntries.filter((e) => !seen.has(key(e)))]
+    /* 2026-12-07：兜底不再无条件排最前。t7324 实测：矩阵抓到 5 条触手旧事，
+       兜底却把刚说的「纳才没那么有记性，不过现在可以问问」排第一，注入只挑第一条 → 全被挤掉。
+       只有主链为空、或兜底那条正文确实同时含查询的最长两个内容词时，才让它排最前。 */
+    const queryWords = pickRememberWords(query)
+    const answersQuery = (entry) => {
+      if (queryWords.length === 0) return false
+      const text = String(entry?.content ?? entry?.snippet ?? entry?.text ?? '')
+      return queryWords.every((w) => text.includes(w))
+    }
+    const rememberedFirst = primaryEntries.length === 0 || answersQuery(remembered.entries[0])
+    const merged = rememberedFirst
+      ? [...remembered.entries, ...primaryEntries.filter((e) => !seen.has(key(e)))]
+      : [...primaryEntries, ...remembered.entries.filter((e) => !seen.has(key(e)))]
     return { entries: merged.slice(0, Math.max(2, Number(limit) || 2)), note: `${remembered.note}${primary?.note ? `+${primary.note}` : ''}` }
   }
   /** 2026-11-21 v0.4.2：when 匹配入口；默认走 searchMemoryByContext，check.mjs 用 options.whenSearcher 注入假后端。 */
@@ -540,8 +567,12 @@ export function createPreStepHandler(options = {}) {
       resetRecallCooldownOnReload(sceneTermCooled, sessionKey, shadowPlan)
       /* 2026-12-01：带上前一条用户原文，短追问（「那这条卡片出来了嘛」）才不会丢掉话题。 */
       /* 每段先各自截断：否则上一段太长会把这一句整个挤掉（2026-12-01 真事）。 */
+      /* 2026-12-07：只在「这一句是短追问」时才带前一条；上一轮长句会抢走词表（t7324: words=记性|问问）。 */
+      const currentText = pickUserTexts(payload?.messages, events, 1)[0] ?? ''
+      const isFollowUp =
+        currentText.length < 12 || /^(那|这|它|他|她|然后|所以|还有|就)/.test(currentText)
       const query = clip(
-        pickUserTexts(payload?.messages, events, 2)
+        pickUserTexts(payload?.messages, events, isFollowUp ? 2 : 1)
           .map((text) => clip(text, 60))
           .join('\n'),
         RECALL_TEXT_MAX_CHARS,

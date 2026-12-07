@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.3 — 2026-12-07
+
+**「记得」兜底不再因为只命中一个关键词就整条丢弃；双命中优先、单命中垫后。**
+
+- 背景：`soul.log` 近 2 万行里 `recall-miss reason=empty` 187 次——`remember-fallback` 原先要求片段里两个 seed 词都出现，换个说法/少一个词就整条不收。
+- 试过并弃用：`kw_expand` 共现扩展（实测扩出 `xayahentai.com`、`"stableSent"`、`index.php` 这类噪声，且 `expandTerms` 的语境过滤在兜底链上拿不到）。
+- 落定：`searchRememberSources` 改为收集所有 `seedHits>=1` 的片段，`seedHits>=2` 排全部弱命中之前；0 命中仍然丢弃。
+- 回归：`check.mjs` 新增 `R11g`（双命中优先 / 单命中兜底 / 零命中丢弃）。157/157 + O* 11/11 通过。
+
 ## 0.15.2 — 2026-12-07
 
 **修复 dsh-tools 新 JSON Schema 校验拒绝 `type` 数组，导致整个插件 apply 在注册工具时抛错、魂织静默消失。**

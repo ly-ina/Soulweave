@@ -88,17 +88,28 @@ export async function searchRememberSources(input = {}) {
     for (const row of (userRows.length ? userRows : pool).slice(0, 1)) {
       const snippet = asText(row?.snippet ?? row?.content ?? row?.text)
       if (!snippet) continue
-      // 片段里两个词都要出现：实测只命中一个词的片段多半是计划/代码文件里的
-      // 一行 SQL，注进去是噪声。宁可少注入，也不拿无关内容占上下文。
       const hay = `${snippet}\n${asText(row?.title)}`
-      if (words.filter((w) => hay.includes(w)).length < 2) continue
+      const seedHits = words.filter((w) => hay.includes(w)).length
+      /**
+       * 2026-12-07（伊纳：换个说法就查不到）：
+       * 两个词都命中是强证据；只命中一个词也不再直接丢——但只当兜底，
+       * 排在所有强命中后面。0 个词仍然不收（那才是真的不相干）。
+       * 共现扩展词试过一版：kw 表里混着 URL/SQL/变量名，扩出来是噪声，弃用。
+       */
+      if (seedHits < 1) continue
       const loc = asText(row?.loc ?? row?.id ?? row?.path) || '-'
-      entries.push({ loc: `${source.label}/${loc}`, snippet: clip(snippet, snippetLen) })
+      entries.push({ loc: `${source.label}/${loc}`, snippet: clip(snippet, snippetLen), seedHits })
       taken += 1
     }
     stats.bySource[source.label] = taken
   })
   stats.take = entries.length
   if (!entries.length) return { entries: [], note: '旧档无命中', stats }
-  return { entries: entries.slice(0, limit), note: '记得·旧档兜底', stats }
+  const strong = entries.filter((e) => e.seedHits >= 2)
+  const weak = entries.filter((e) => e.seedHits < 2)
+  return {
+    entries: [...strong, ...weak].slice(0, limit).map(({ seedHits, ...rest }) => rest),
+    note: '记得·旧档兜底',
+    stats,
+  }
 }

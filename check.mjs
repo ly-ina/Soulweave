@@ -3696,6 +3696,25 @@ await test('R11d', '「记得」问句：主链命中也要补查旧档，旧档
   assert.equal(oldCalls, 1, '非「记得」问句不该查旧档')
   return '旧档优先注入/日志留证/非记得不查 3 项'
 })
+await test('R11g', '「记得」兜底：单关键词不再丢，双关键词排前，零命中丢弃', async () => {
+  const { searchRememberSources } = await import('./core/remember-fallback.mjs')
+  const src = (label, rows) => ({ label, search: () => ({ entries: rows }) })
+  const res = await searchRememberSources({
+    query: '你还记得触手那事吗',
+    words: ['触手', '漫画'],
+    limit: 3,
+    sources: [
+      src('单命中', [{ loc: 'a#1', snippet: '那段只有触手，别的词都没有。' }]),
+      src('双命中', [{ loc: 'b#1', snippet: '触手和漫画都在这一句里。' }]),
+      src('零命中', [{ loc: 'c#1', snippet: '完全无关的一行代码 SELECT 1。' }]),
+    ],
+  })
+  assert.equal(res.entries.length, 2, `应只收 2 条，实际 ${res.entries.length}`)
+  assert.equal(res.entries[0].loc, '双命中/b#1', `双命中应排第一：${res.entries[0].loc}`)
+  assert.equal(res.entries[1].loc, '单命中/a#1', `单命中应排第二：${res.entries[1].loc}`)
+  return '双命中优先 / 单命中兜底 / 零命中丢弃 3 项'
+})
+
 await test('R11e', '召回查询只取真人原话：注入块（form=snapshot）不进查询', async () => {
   /* 2026-12-03 真事（t6910）：上一轮注入的【记忆·过去】块被 events 兜底当成用户原话，
      query 变成「【记忆·过去】2026-10-30 · 练胆子…」，于是 words=记忆|过去，捞回垃圾，
