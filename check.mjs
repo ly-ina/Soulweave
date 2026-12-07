@@ -3696,7 +3696,7 @@ await test('R11d', '「记得」问句：主链命中也要补查旧档，旧档
   assert.equal(oldCalls, 1, '非「记得」问句不该查旧档')
   return '旧档优先注入/日志留证/非记得不查 3 项'
 })
-await test('R11g', '「记得」兜底：单关键词不再丢，双关键词排前，零命中丢弃', async () => {
+await test('R11g', '「记得」兜底：双命中优先、弱命中限一条、零命中丢弃', async () => {
   const { searchRememberSources } = await import('./core/remember-fallback.mjs')
   const src = (label, rows) => ({ label, search: () => ({ entries: rows }) })
   const res = await searchRememberSources({
@@ -3709,10 +3709,21 @@ await test('R11g', '「记得」兜底：单关键词不再丢，双关键词排
       src('零命中', [{ loc: 'c#1', snippet: '完全无关的一行代码 SELECT 1。' }]),
     ],
   })
-  assert.equal(res.entries.length, 2, `应只收 2 条，实际 ${res.entries.length}`)
+  assert.equal(res.entries.length, 1, `有强命中时弱命中不收，实际 ${res.entries.length}`)
   assert.equal(res.entries[0].loc, '双命中/b#1', `双命中应排第一：${res.entries[0].loc}`)
-  assert.equal(res.entries[1].loc, '单命中/a#1', `单命中应排第二：${res.entries[1].loc}`)
-  return '双命中优先 / 单命中兜底 / 零命中丢弃 3 项'
+
+  const weakOnly = await searchRememberSources({
+    query: '你还记得触手那事吗',
+    words: ['触手', '漫画'],
+    limit: 3,
+    sources: [
+      src('单命中A', [{ loc: 'a#1', snippet: '那段只有触手。' }]),
+      src('单命中B', [{ loc: 'b#1', snippet: '这句只有漫画。' }]),
+    ],
+  })
+  assert.equal(weakOnly.entries.length, 1, `没有强命中时弱命中最多 1 条，实际 ${weakOnly.entries.length}`)
+  assert.equal(weakOnly.entries[0].loc, '单命中A/a#1', `弱命中按 source 顺序：${weakOnly.entries[0].loc}`)
+  return '双命中优先 / 弱命中限一条 / 零命中丢弃 3 项'
 })
 
 await test('R11e', '召回查询只取真人原话：注入块（form=snapshot）不进查询', async () => {

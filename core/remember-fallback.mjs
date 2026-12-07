@@ -29,7 +29,9 @@ export function isRememberQuery(query) {
 
 /**
  * 「记得」问句里挑检索词：不能用 wordsOf（只按空白切，中文整句会当一个词），
- * 也不能把整句交给 hitAll。只取最长的两个内容词。
+ * 也不能把整句交给 hitAll。取最长的四个内容词——只留两个会把「漫画」这种
+ * 真正的关键词挤掉（2026-12-07：query「记得之前看过什么猎奇的漫画」挑出
+ * 「看过|猎奇」，漫画没进检索词）。
  */
 const REMEMBER_STOP = new Set([
   '记得', '记不记得', '之前', '上次', '以前', '说过', '提过', '吗', '呢', '的', '了',
@@ -38,12 +40,12 @@ const REMEMBER_STOP = new Set([
   '小汐', '蓝汐', '伊纳', '自己',
 ])
 let rememberTokenizer = null
-export function pickRememberWords(query, max = 2) {
+export function pickRememberWords(query, max = 4) {
   rememberTokenizer ??= createTokenizer()
   return [...new Set(rememberTokenizer.tokenize(String(query || '')))]
     .filter((w) => w.length >= 2 && !REMEMBER_STOP.has(w))
     .sort((a, b) => b.length - a.length)
-    .slice(0, Math.max(1, Number(max) || 2))
+    .slice(0, Math.max(1, Number(max) || 4))
 }
 
 /** 同步抛错也要吃掉：检索器是外部注入的，不能让它炸掉整条自动召回。 */
@@ -107,8 +109,15 @@ export async function searchRememberSources(input = {}) {
   if (!entries.length) return { entries: [], note: '旧档无命中', stats }
   const strong = entries.filter((e) => e.seedHits >= 2)
   const weak = entries.filter((e) => e.seedHits < 2)
+  /**
+   * 2026-12-07（伊纳定的配额）：弱命中证据薄，不能把注入位挤满。
+   *   强命中（≥2 词）最多 2 条；
+   *   有强命中时一条弱命中都不收；
+   *   一条强命中都没有，才收 1 条弱命中（按 source 顺序）。
+   */
+  const picked = strong.length ? strong.slice(0, 2) : weak.slice(0, 1)
   return {
-    entries: [...strong, ...weak].slice(0, limit).map(({ seedHits, ...rest }) => rest),
+    entries: picked.slice(0, limit).map(({ seedHits, ...rest }) => rest),
     note: '记得·旧档兜底',
     stats,
   }
