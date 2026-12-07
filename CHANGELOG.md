@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.2 — 2026-12-07
+
+**修复 dsh-tools 新 JSON Schema 校验拒绝 `type` 数组，导致整个插件 apply 在注册工具时抛错、魂织静默消失。**
+
+- 根因：`soul_remember` 的 result schema 里 `validFrom` / `validUntil` 用了 `type: ['number', 'null']`；宿主 `@deepseek-ai/dsh-tools` 的 `assertSupportedJsonSchema` 只接受单类型字符串，注册工具时抛 `JsonSchemaError`，cordis 回滚整个 fiber——prestep、面板路由、所有 `soul_*` 工具一起消失。`soul.log` 停在 `on-prestep` 之后，表现是插件「静默死亡」。
+- 修复：改为 `type: 'number'`。两个字段本来就可省，返回 null 时按可选字段处理。
+- 回归：`check.mjs` 新增 `S1`，递归扫描全部工具的 `parameters` / `result`，禁止任何 `type` 数组。156/156 + O* 11/11 通过。
+- 现场：插件从 12-05 22:17 起静默 163 轮；12-07 18:49 修复后 `soul.log` 恢复写入。
+
 ## 0.15.1 — 2026-12-06
 
 **摘要器补三个确定性过滤：旧式思考块、过程话、协作信封；旧摘要重压实验判定为负收益，未上线。**

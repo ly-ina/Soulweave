@@ -5367,6 +5367,22 @@ await test('V2', 'MCP 宿主全链路：驱动注册、时效过滤、supersede 
   return '真实 stdio JSON-RPC 17 项全过'
 })
 
+await test('S1', '工具 schema 只用单类型：dsh-tools 不接受 type 数组', async () => {
+  const tools = createTools(config)
+  const bad = []
+  const walk = (node, path, toolName) => {
+    if (!node || typeof node !== 'object') return
+    if (Array.isArray(node.type)) bad.push(`${toolName}.${path}.type=${JSON.stringify(node.type)}`)
+    for (const [key, value] of Object.entries(node)) walk(value, path ? `${path}.${key}` : key, toolName)
+  }
+  for (const tool of tools) {
+    walk(tool.parameters, '', tool.name)
+    walk(tool.result, '', tool.name)
+  }
+  assert.deepEqual(bad, [], `存在 type 数组：${bad.join('; ')}`)
+  return `${tools.length} 个工具全部单类型`
+})
+
 for (const r of results) {
   const mark = r.ok ? 'PASS' : 'FAIL'
   console.log(`${mark} ${r.id.padEnd(6)} ${r.title.padEnd(width)}  ${r.detail}`)
