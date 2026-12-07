@@ -68,7 +68,9 @@ export async function searchRememberSources(input = {}) {
   const limit = Math.max(1, Math.min(Number(input.limit) || 2, 3))
   const snippetLen = Number(input.snippetLen) || 200
   const stats = { take: 0, bySource: {} }
-  if (!isRememberQuery(query) || words.length < 2) return { entries: [], note: '不满足兜底条件', stats }
+  // 2026-12-07（伊纳）：只剩一个内容词的问法（「调教成现在这样」）不该整条不跑；
+  // 弱命中配额已经限死 1 条，不会泛滥。
+  if (!isRememberQuery(query) || words.length < 1) return { entries: [], note: '不满足兜底条件', stats }
 
   const sources = (Array.isArray(input.sources) ? input.sources : [])
     .filter((s) => typeof s?.search === 'function')

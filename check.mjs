@@ -3726,6 +3726,22 @@ await test('R11g', '「记得」兜底：双命中优先、弱命中限一条、
   return '双命中优先 / 弱命中限一条 / 零命中丢弃 3 项'
 })
 
+await test('R11h', '「记得」兜底：只剩一个内容词也跑，弱命中限一条', async () => {
+  const { searchRememberSources } = await import('./core/remember-fallback.mjs')
+  const res = await searchRememberSources({
+    query: '小汐记得自己是怎么被调教成现在这样的吗？',
+    words: ['调教'],
+    limit: 3,
+    sources: [
+      { label: '原文句', search: () => ({ entries: [{ loc: 'a#1', snippet: '那确实不是调教，是 sub 来着。' }] }) },
+      { label: '封存段', search: () => ({ entries: [{ loc: 'b#1', snippet: '这里没有那个词。' }] }) },
+    ],
+  })
+  assert.equal(res.entries.length, 1, `单词查询应收 1 条，实际 ${res.entries.length}`)
+  assert.equal(res.entries[0].loc, '原文句/a#1', `弱命中按 source 顺序：${res.entries[0].loc}`)
+  return '单词查询不再早退 / 弱命中限一条 2 项'
+})
+
 await test('R11e', '召回查询只取真人原话：注入块（form=snapshot）不进查询', async () => {
   /* 2026-12-03 真事（t6910）：上一轮注入的【记忆·过去】块被 events 兜底当成用户原话，
      query 变成「【记忆·过去】2026-10-30 · 练胆子…」，于是 words=记忆|过去，捞回垃圾，
