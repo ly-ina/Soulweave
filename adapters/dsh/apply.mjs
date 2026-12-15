@@ -407,8 +407,8 @@ const SOUL_REMEMBER_TOOL = Object.freeze({
       level: { type: 'string' },
       project: { type: 'string' },
       importance: { type: 'number' },
-      validFrom: { type: ['number', 'null'] },
-      validUntil: { type: ['number', 'null'] },
+      validFrom: { type: 'number' },
+      validUntil: { type: 'number' },
       supersedes: {
         type: 'object',
         properties: { id: { type: 'string' }, supersededBy: { type: 'string' } },
@@ -1545,3 +1545,4 @@ export function apply(ctx, config = {}) {  const logger = ctx.logger?.('soul') ?
     }
   }
 }
+

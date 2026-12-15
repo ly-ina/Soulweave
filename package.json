@@ -32,7 +32,8 @@
     "./sdk": "./sdk.mjs",
     "./io-node": "./io-node.mjs",
     "./storage-node-sqlite": "./storage/node-sqlite.mjs",
-    "./client": "./panel-client.js"
+    "./client": "./panel-client.js",
+    "./chat": "./adapters/dsh/chat/index.mjs"
   },
   "files": [
     "install.mjs",
