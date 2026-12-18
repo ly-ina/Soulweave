@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.15.8 — 2026-12-18
+
+**聊天模式只开放只读 `soul_recall`：想不起旧事时可以自己查，工作类工具仍全部隐藏。**
+
+- `restrict({ allow: ['soul_recall'] })`；PTC / agent-local 残留统一用可逆 `setHosts` 收口，只暴露 `soul_recall`，其他任何工具都 fail closed。
+- 聊天模式提示同步改为：仅 `soul_recall` 只读可用，需要确认记忆时主动调用；不再声称「没有可用工具」。
+- 回归：`mode.test.mjs` / `guard.test.mjs` / `prestep.test.mjs` 12/12；`check.mjs` 160/160 + O* 11/11。
+
 ## 0.15.7 — 2026-12-15
 
 **state 去重三处修正：真发后再记账、key 跟最终可见正文对齐、状态文件原子写。**

@@ -12,7 +12,8 @@ function fixture() {
       model: { current: () => ({ model: 'fake' }) },
       inbox: { nextStep: [], nextTurn: [] },
       ctx: { tools: { restrict({ allow }) {
-        assert.deepEqual(allow, [])
+        assert.deepEqual(allow, ['soul_recall'])
+        a.allow = allow
         a.masked = true
         return () => { a.masked = false; a.released++ }
       } } },
@@ -26,7 +27,7 @@ function fixture() {
   const a = agent('a'), b = agent('b')
   const ctx = {
     agents: { get: id => new Map([['a', a], ['b', b]]).get(id) },
-    tools: { getAll: agent => agent.overlay ? agent.overlay.getAll(agent) : agent.masked ? agent.local || [] : ['work', 'recall'] },
+    tools: { getAll: agent => agent.overlay ? agent.overlay.getAll(agent) : agent.masked ? [...(agent.allow?.includes('soul_recall') ? [{ name: 'soul_recall' }] : []), ...(agent.local || [])] : [{ name: 'work' }, { name: 'soul_recall' }] },
     on(name, fn) { events.on(name, fn); return () => events.off(name, fn) },
   }
   return { mode: createMoonMode(ctx), a, b, events, end: session => events.emit('session/event', session, { type: 'turn/end' }) }
@@ -35,17 +36,17 @@ function fixture() {
 test('local entries hidden for one turn; overlay removed on failure or completion', async () => {
   for (const fail of [false,true]) {
     const {mode,a,b,end}=fixture()
-    a.local=['read_image']
+    a.local=[{name:'read_image'}]
     a.ctx.tools.setHosts = registry => {a.overlay=registry;return ()=>delete a.overlay}
     if(fail){a.followup=()=>{throw Error('queue failed')};await assert.rejects(mode.send('a','hi'),/queue failed/)}
-    else {assert.equal((await mode.send('a','hi')).after,0);assert.ok(a.overlay);assert.ok(!b.overlay);end(a.session)}
+    else {assert.equal((await mode.send('a','hi')).after,1);assert.ok(a.overlay);assert.deepEqual(a.overlay.getAll(a).map(t=>t.name),['soul_recall']);assert.ok(!b.overlay);end(a.session)}
     assert.ok(!a.overlay && !a.masked)
   }
 })
 
 test('composer switch stays local across turns and never sends',async()=>{
  const {a,b,end,mode}=fixture()
- assert.equal((await mode.setChat('a',true)).after,0)
+ assert.equal((await mode.setChat('a',true)).after,1)
  end(a.session);end(a.session);assert.ok(a.masked&&!b.masked&&!a.msg)
  a.status='running';await assert.rejects(mode.setChat('a',false),{code:'BUSY'})
  a.status='idle';assert.equal((await mode.setChat('a',false)).chat,false);assert.equal(a.released,1)
@@ -53,7 +54,7 @@ test('composer switch stays local across turns and never sends',async()=>{
 test('only target agent masked; release at turn end before queued desktop turn', async () => {
   const { mode, a, b, end } = fixture()
   const sent = await mode.send('a', 'hello')
-  assert.equal(sent.before, 2); assert.equal(sent.after, 0)
+  assert.equal(sent.before, 2); assert.equal(sent.after, 1)
   assert.equal(a.msg.id, sent.messageId); assert.equal(a.msg.content[0].text, 'hello')
   assert.ok(!b.masked); assert.ok(mode.status('a').active)
   await assert.rejects(mode.send('a', 'duplicate'), { code: 'BUSY' })
@@ -81,7 +82,7 @@ test('no admission on unknown session, pending inbox, maintenance, missing model
 
 test('non-inherited tools fail closed; send exception restores mask', async () => {
   const { mode, a } = fixture()
-  a.local = ['run_code']
+  a.local = [{ name: 'run_code' }]
   await assert.rejects(mode.send('a', 'hi'), { code: 'UNSUPPORTED_TOOLS' })
   assert.ok(!a.masked && !a.msg)
   a.local = []; a.followup = () => { throw Error('admission') }
