@@ -64,8 +64,9 @@ export function handler(history, mode, ctxResolve) {
   }
 }
 
-export function createChatPreStep(mode) {
-  return async (payload, next) => {
+export function createChatPreStep(mode, options = {}) {
+  const sent = options.sent instanceof Set ? options.sent : new Set()
+  const handler = async (payload, next) => {
     const decision = await next()
     if (!decision || decision.kind === 'reject') return decision
     const messages = Array.isArray(decision.messages) ? decision.messages : []
@@ -77,12 +78,21 @@ export function createChatPreStep(mode) {
       if (nextMessage !== message) changed = true
       if (nextMessage) cleaned.push(nextMessage)
     }
-    if (id && mode.isChat(id) && !cleaned.some(isChatModeNote)) {
-      cleaned.push(createSoulMessage(CHAT_MODE_NOTE, 'soulweave-chat'))
-      changed = true
+    if (id && mode.isChat(id)) {
+      const hasNote = cleaned.some(isChatModeNote)
+      if (!hasNote && !sent.has(id)) {
+        cleaned.push(createSoulMessage(CHAT_MODE_NOTE, 'soulweave-chat'))
+        changed = true
+      }
+      sent.add(id)
     }
     return changed ? { ...decision, messages: cleaned } : decision
   }
+  // 压缩成功（无 error）后清掉这个会话的记账，下一轮重新注入一次。
+  handler.reset = (sessionId) => {
+    if (typeof sessionId === 'string' && sessionId) sent.delete(sessionId)
+  }
+  return handler
 }
 
 export function apply(ctx) {
@@ -100,12 +110,27 @@ export function apply(ctx) {
       path: '/moon-chat/api',
       handler: handler(history, mode, (id) => ctx.sessionController.resolveAgent(id)),
     })
-    const offPreStep = typeof ctx.on === 'function'
-      ? ctx.on('agent/pre-step', createChatPreStep(mode), { prepend: true })
+    const chatPreStep = typeof ctx.on === 'function' ? createChatPreStep(mode) : undefined
+    const offPreStep = chatPreStep
+      ? ctx.on('agent/pre-step', chatPreStep, { prepend: true })
       : undefined
+    let offCompaction
+    if (typeof ctx.on === 'function') {
+      try {
+        offCompaction = ctx.on('session/event', (session, event) => {
+          if (event?.type !== 'compaction/end') return
+          const error = event?.data?.error
+          if (error !== undefined && error !== null && error !== '') return
+          chatPreStep?.reset(session?.id)
+        })
+      } catch {
+        // 监听挂不上时仍保留「同会话只注入一次」的记账。
+      }
+    }
     return () => {
       off()
       offPreStep?.()
+      offCompaction?.()
       mode.dispose()
       history.dispose?.()
     }
