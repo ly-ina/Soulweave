@@ -8,17 +8,6 @@ function pending(agent) {
   return agent.status !== 'idle' || agent.inbox.nextTurn.length !== 0 || agent.inbox.nextStep.length !== 0
 }
 
-// 聊天模式只保留只读的记忆召回，工作类工具仍全部隐藏。
-export const CHAT_ALLOWED_TOOLS = Object.freeze(['soul_recall'])
-
-function toolName(tool) {
-  return typeof tool === 'string' ? tool : tool?.name
-}
-
-function namesOf(tools) {
-  return tools.map(toolName).filter(Boolean)
-}
-
 // Local owner only. Caller checks owner, session visibility and archive state.
 // Intentionally no resume, command parsing, attachments or change to the saved preset.
 export function createMoonMode(ctx) {
@@ -39,7 +28,7 @@ export function createMoonMode(ctx) {
   function acquire(agent, pinned = false) {
     const sessionId = agent.id
     const before = ctx.tools.getAll(agent).length
-    const undo = agent.ctx.tools.restrict({ allow: [...CHAT_ALLOWED_TOOLS] })
+    const undo = agent.ctx.tools.restrict({ allow: [] })
     let removeOverlay
     const lease = {
       agent,
@@ -52,26 +41,18 @@ export function createMoonMode(ctx) {
     }
     leases.set(sessionId, lease)
     try {
-      // Restriction masks inherited tools, but PTC / agent-local entries can
-      // survive. Keep only soul_recall on the visible surface; keep a reversible
-      // host overlay for the rest, and fail closed if anything else leaks.
-      let visible = ctx.tools.getAll(agent)
-      if (namesOf(visible).some((name) => !CHAT_ALLOWED_TOOLS.includes(name)) && typeof agent.ctx.tools.setHosts === 'function') {
-        const allowed = visible.filter((tool) => CHAT_ALLOWED_TOOLS.includes(toolName(tool)))
+      // Same lookup as ToolStep.capture. PTC and agent-local entries can
+      // survive a restriction on inherited tools: fail closed in that case.
+      // setHosts is reversible; setRoot would leave the scope unavailable.
+      if (ctx.tools.getAll(agent).length && typeof agent.ctx.tools.setHosts === 'function') {
         try {
           removeOverlay = agent.ctx.tools.setHosts({
-            include() { return () => {} },
-            get(name) { return allowed.find((tool) => toolName(tool) === name) },
-            getAll() { return allowed },
+            include() { return () => {} }, get() { return undefined }, getAll() { return [] },
           })
         } catch { throw error('UNSUPPORTED_TOOLS', '当前会话无法隔离工具，未发送') }
-        visible = ctx.tools.getAll(agent)
       }
-      const after = lease.after = visible.length
-      const names = namesOf(visible)
-      if (names.length !== CHAT_ALLOWED_TOOLS.length || names.some((name) => !CHAT_ALLOWED_TOOLS.includes(name))) {
-        throw error('UNSUPPORTED_TOOLS', `工具面未收敛到 ${CHAT_ALLOWED_TOOLS.join(', ')}（仍有 ${after} 个），未发送`)
-      }
+      const after = lease.after = ctx.tools.getAll(agent).length
+      if (after !== 0) throw error('UNSUPPORTED_TOOLS', `仍有 ${after} 个工具未隔离，未发送`)
       return lease
     } catch (e) {
       release(lease)

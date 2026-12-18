@@ -4,7 +4,7 @@
 
 在 DSH 桌面端的插件管理中启用可选组件 `soulweave-chat`（默认关闭）。若安装过独立版 `dsh-moon-chat`，请先停用独立版，避免接口冲突。重新打开桌面端后，点击原生输入框旁的「工作 / 聊天」，或按 `Ctrl+Alt+M`。
 
-聊天模式只保留只读工具 `soul_recall`，其余模型工具临时隐藏，人格注入和原始对话保留；聊天模式提示只在新会话首轮或压缩后首轮注入一次。切回工作模式即可恢复。请等当前回复结束后切换。此功能不删除已有工具记录，不保证缓存命中率或费用降幅，也不代替权限控制。适用于本机所有者，依赖 DSH 0.3 系列桌面接口。
+聊天模式临时隐藏全部模型工具，人格注入和原始对话保留；聊天模式提示只在新会话首轮或压缩后首轮注入一次。切回工作模式即可恢复。请等当前回复结束后切换。此功能不删除已有工具记录，不保证缓存命中率或费用降幅，也不代替权限控制。适用于本机所有者，依赖 DSH 0.3 系列桌面接口。
 
 [![CI](https://github.com/ly-ina/Soulweave/actions/workflows/ci.yml/badge.svg)](https://github.com/ly-ina/Soulweave/actions/workflows/ci.yml)
 ![Node](https://img.shields.io/badge/node-%E2%89%A522.5-339933)
