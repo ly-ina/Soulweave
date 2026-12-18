@@ -2,7 +2,8 @@
 /**
  * dsh 宿主：pre-step 注入处理器（允许 ctx，业务全在 core）。
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { basename, dirname, join, resolve } from 'node:path'
 import { appendLog, asText, clip, estimateTokens, logLine, sha256, PLUGIN_DIR } from '../../core/text.mjs'
 import { MESSAGE_KIND, MEMORY_HEAD_LIMIT } from '../../core/constants.mjs'
@@ -69,6 +70,8 @@ export function createPreStepHandler(options = {}) {
   // 2026-11-04：本进程内哪些会话已经发过稳定段。不能用历史事件数判——
   // 老会话历史里有 200+ 条魂引，但早被挤出模型上下文。
   const stableSent = new Set()
+  /** 压缩/重载后强制补发一次状态段（2026-12-15）。 */
+  const stateReload = new Map()
   /**
    * 2026-11-10 触发器冷却：`Map<sessionKey, Map<triggerId, ts>>`，只在进程内，不落盘。
    * 重启后从不冷却开始——宁可多发一条，也不要因为冷启动丢掉该提醒的那一轮。
@@ -337,10 +340,13 @@ export function createPreStepHandler(options = {}) {
     // 覆盖成自己的小值，主会话下一轮判不出「上轮很大」，reload 永远轮不到主会话。
     const reloadStateFile = join(config.stateDir, 'reload-state.json')
     let reloadState = {}
+    let reloadStateCorrupt = false
     try {
       reloadState = JSON.parse(readFileSync(reloadStateFile, 'utf8'))
     } catch {
       reloadState = {}
+      // 坏文件不能当空文件覆盖写：保留现场，跳过本轮回写。
+      reloadStateCorrupt = existsSync(reloadStateFile)
     }
     const sessionKey = asText(session?.id) || 'unknown'
     const currentInject = measureRequestBudget(decision.messages ?? []).total
@@ -349,24 +355,7 @@ export function createPreStepHandler(options = {}) {
       sessionKey,
       currentInject,
     )
-    sessionStates[sessionKey] = {
-      lastInject: currentInject,
-      at: at.toISOString(),
-      lastReloadAt: reload ? at.toISOString() : previousState.lastReloadAt ?? null,
-    }
-    // 只保留最近 12 个会话，防止状态文件无限增长。
-    const recentStates = Object.fromEntries(
-      Object.entries(sessionStates)
-        .filter(([, value]) => value && typeof value === 'object')
-        .sort((a, b) => String(b[1].at ?? '').localeCompare(String(a[1].at ?? '')))
-        .slice(0, 12),
-    )
-    try {
-      mkdirSync(config.stateDir, { recursive: true })
-      writeFileSync(reloadStateFile, JSON.stringify({ version: 2, sessions: recentStates }, null, 2), 'utf8')
-    } catch {
-      // 状态写不了不影响注入
-    }
+
     if (reload) appendLog(config.logPath, logLine(at, 'reload', `压缩后重载 session=${sessionKey} previous=${previousInject}tok current=${currentInject}tok`))
 
     // 2026-11-21 人格塑型快照：从记忆库 soul 表读「我记下的自己」，不是从 soul.md 读设定。
@@ -463,6 +452,8 @@ export function createPreStepHandler(options = {}) {
     // 老会话历史里有 200+ 条魂引，但早被挤出模型上下文；按事件数判成「已发过」，
     // 结果真发时稳定段被跳过，这一轮的魂引只剩【现状】，人格和禁令整段消失。
     // 改用进程内记账：本进程给这个会话发过才记；重启 Set 清空 → 首次必然补发。
+    const stateHash = sha256(shadowState.key ?? shadowState.text)
+
     const shadowPlan = planSoulSplit({
       surfaceHasStable: stableSent.has(sessionKey),
       reload,
@@ -474,12 +465,23 @@ export function createPreStepHandler(options = {}) {
     // 动态段按伊纳 2026-11-04 拍板：每 turn 只在第一个 step 发；压缩重载 / 哈希变化时强制补。
     // 「首轮缺段」和「从没记录过哈希」都不算补发原因——首轮本来 step=1，会自然发。
     const hashChanged = recordedHash !== '' && soulHash !== '' && soulHash !== recordedHash
+    const previousStateHash = asText(previousState?.lastStateHash)
+    const reloadMark = stateReload.get(sessionKey) ?? 0
     const statePlan = planStateEmit({
       turn: payload?.turn,
       step: payload?.step,
       lastStateTurn: previousState?.lastStateTurn,
-      stableDue: reload === true || hashChanged,
+      stableDue: reload === true || hashChanged || reloadMark > 0,
+      stateHash,
+      lastStateHash: previousStateHash,
     })
+    // 0.15.7：先占一个补发代次；真正确认状态消息进了最终结果后才销账，
+    // 被裁掉、legacy 没单发或中途抛错时留到下轮重试；等待期间新来的压缩不会被误清。
+    let stateReloadMark = reloadMark
+    if (statePlan.send) {
+      stateReloadMark = reloadMark + 1
+      stateReload.set(sessionKey, stateReloadMark)
+    }
     const stateNodes = countSoulNodes(events, SOUL_STATE_KIND)
     // `budget=0` 是显式 kill switch（伊纳 2026-11-04 定义）：pinned 一起停是预期，不是漏装。
     const shadowLine = [
@@ -488,6 +490,8 @@ export function createPreStepHandler(options = {}) {
       `why=${shadowPlan.reason}`,
       `state=${statePlan.emit ? 1 : 0}`,
       `stateWhy=${statePlan.why}`,
+      `stateSend=${statePlan.send ? 1 : 0}`,
+      `stateSendWhy=${statePlan.sendWhy}`,
       `stableTok=${shadowStable.tokens}`,
       `stateTok=${shadowState.tokens}`,
       `stateChars=${shadowState.chars}`,
@@ -502,10 +506,14 @@ export function createPreStepHandler(options = {}) {
     // 2026-11-04 真发开关：false 时逐字节走 legacy（原样一条整块）；true 时发
     // 「稳定段（缺段/重载/哈希变）+ 动态段（每 turn 首 step）」。回滚就是改回 false。
     let messages
+    let stateMessage = null
     if (config.soulSplitInjection) {
       messages = [...kept]
       if (shadowPlan.injectStable) messages.push(createSoulMessage(shadowStable.text))
-      if (statePlan.emit) messages.push(createSoulMessage(shadowState.text, SOUL_STATE_KIND))
+      if (statePlan.send) {
+        stateMessage = createSoulMessage(shadowState.text, SOUL_STATE_KIND)
+        messages.push(stateMessage)
+      }
     } else {
       messages = [...kept, createSoulMessage(composed.text)]
     }
@@ -866,6 +874,8 @@ export function createPreStepHandler(options = {}) {
       : [...messages]
 
     // 观测（一期 A 起，二期 B 改准）：fixed 才是固定注入，total 含整轮对话。
+    // 预算裁剪、去重之后还留着的那条才算真发；后面的申报可能替换对象，按身份先记下。
+    const stateDelivered = stateMessage != null && finalMessages.includes(stateMessage)
     const observed = measureRequestBudget(finalMessages)
 
     // R5 周检：主探针 7 天一轮，dream 收尾那轮跑快检；只读本地库、不出网、不额外起请求。
@@ -912,6 +922,58 @@ export function createPreStepHandler(options = {}) {
       }
     }
 
+    // 0.15.7：状态记账延后到最终消息确认之后；只合并当前会话，原子替换，坏文件不覆盖。
+    if (statePlan.send && stateDelivered && stateReload.get(sessionKey) === stateReloadMark) {
+      stateReload.delete(sessionKey)
+    }
+    if (!reloadStateCorrupt) {
+      let latest = null
+      try {
+        latest = JSON.parse(readFileSync(reloadStateFile, 'utf8'))
+      } catch {
+        latest = existsSync(reloadStateFile) ? null : { version: 2, sessions: {} }
+      }
+      if (latest) {
+        const latestSessions =
+          latest && typeof latest.sessions === 'object' && latest.sessions !== null ? latest.sessions : {}
+        const base =
+          latestSessions[sessionKey] && typeof latestSessions[sessionKey] === 'object'
+            ? latestSessions[sessionKey]
+            : previousState
+        latestSessions[sessionKey] = {
+          ...base,
+          lastInject: currentInject,
+          at: at.toISOString(),
+          lastReloadAt: reload ? at.toISOString() : base?.lastReloadAt ?? null,
+          lastStateHash: stateDelivered ? stateHash : asText(base?.lastStateHash) || previousStateHash,
+          lastStateTurn: statePlan.emit ? Number(payload?.turn) || base?.lastStateTurn : base?.lastStateTurn,
+        }
+        const recentStates = Object.fromEntries(
+          Object.entries(latestSessions)
+            .filter(([, value]) => value && typeof value === 'object')
+            .sort((a, b) => String(b[1].at ?? '').localeCompare(String(a[1].at ?? '')))
+            .slice(0, 12),
+        )
+        try {
+          mkdirSync(config.stateDir, { recursive: true })
+          const tmpFile = `${reloadStateFile}.${process.pid}.${randomUUID()}.tmp`
+          try {
+            writeFileSync(tmpFile, JSON.stringify({ version: 2, sessions: recentStates }, null, 2), {
+              encoding: 'utf8',
+              flag: 'wx',
+            })
+            renameSync(tmpFile, reloadStateFile)
+          } catch (err) {
+            try {
+              unlinkSync(tmpFile)
+            } catch {}
+            throw err
+          }
+        } catch {
+          // 状态写不了不影响注入
+        }
+      }
+    }
     const prunedText = pruned.dropped.length > 0
       ? `pruned=${pruned.dropped.map((item) => `${item.kind}:${item.ids.length > 0 ? item.ids.join(',') : '-'}`).join('+')}/${pruned.dropped.length}`
       : 'pruned=none'
@@ -944,7 +1006,9 @@ export function createPreStepHandler(options = {}) {
   handler.composeSoulAt = composeSoul
   /** 压缩结束后调用：本进程的「稳定段已发」记账作废，下一轮必须重发（2026-11-04）。 */
   handler.resetStable = (sessionKey) => {
-    stableSent.delete(asText(sessionKey) || 'unknown')
+    const key = asText(sessionKey) || 'unknown'
+    stableSent.delete(key)
+    stateReload.set(key, (stateReload.get(key) ?? 0) + 1)
   }
   return handler
 }

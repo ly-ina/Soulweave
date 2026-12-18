@@ -175,11 +175,42 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function ChatSwitch({sessionId:id}) {
+      const [state,set]=useState(null), busy=React.useRef(false)
+      async function sync(change=false){
+        if (!id || busy.current) return
+        busy.current=true
+        try {
+          const r=await fetch('/moon-chat/api',{method:'POST',headers:{'content-type':'application/json','x-moon-chat':'1'},body:JSON.stringify(change?{op:'toggle',id}:{op:'state',id})})
+          if (!r.headers.get('content-type')?.includes('application/json')) return set(null)
+          const data=await r.json()
+          if(!r.ok){if(change)window.alert(data.error);return}
+          set(data)
+        } catch {set(null)} finally {busy.current=false}
+      }
+      useEffect(()=>{
+        const refresh=()=>sync()
+        const visible=()=>{if(document.visibilityState==='visible')refresh()}
+        refresh();window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',visible)
+        const timer=setInterval(()=>{if(document.visibilityState==='visible')sync()},2000)
+        return ()=>{window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',visible);clearInterval(timer)}
+      },[id])
+      if(!state || state.soulweaveChat!==true)return null
+      return h('button',{type:'button','data-sw-chat':'1','aria-pressed':state.chat,title:'切换聊天 / 工作 · Ctrl+Alt+M',onClick:()=>sync(true),style:{border:0,padding:'5px 9px',borderRadius:16,cursor:'pointer',whiteSpace:'nowrap',background:state.chat?'#30568d':'transparent',color:state.chat?'white':'inherit'}},state.chat?'☾ 聊天':'⚙ 工作')
+    }
     return {
       inject: ['slots', 'locale'],
       apply(ctx) {
         ensureStyle()
+        function shortcut(e){
+          if(e.isComposing||e.repeat||e.metaKey||e.shiftKey||!e.ctrlKey||!e.altKey||e.code!=='KeyM')return
+          const buttons=[...document.querySelectorAll('[data-sw-chat]')].filter(b=>b.getClientRects().length)
+          if(buttons.length===1){e.preventDefault();e.stopPropagation();buttons[0].click()}
+        }
+        window.addEventListener('keydown',shortcut,true)
         const cleanups = [
+          ()=>window.removeEventListener('keydown',shortcut,true),
+          ctx.slots.inject('conversation.input.left',()=>ctx.slots.register({name:'conversation.input.left',id:'soulweave-chat',order:30},p=>h(ChatSwitch,{key:p.sessionId,sessionId:p.sessionId}))),
           ctx.slots.inject(ICON_SLOT, () =>
             ctx.slots.register(
               {

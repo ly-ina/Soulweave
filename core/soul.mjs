@@ -564,9 +564,11 @@ export function composeSoulState(input = {}) {
   // 到期行：空输入返回 ''，不进降档阶梯（临期提醒比 zone 行重要），靠 summary 的 token 上限兜底
   const dueLine = renderDueLine(input.dueItems, { now: at.getTime(), maxItems: input.dueMaxItems })
 
+  // 2026-12-15：时间行只影响展示，不进去重 key；key 从最终可见正文派生（见文末）。
+  const clock = `${stampOf(at, timeZone)} ${weekdayOf(at, timeZone)}`.trim()
   const build = (step) => {
     const lines = ['【魂引 · 现状】']
-    lines.push(`${stampOf(at, timeZone)} ${weekdayOf(at, timeZone)} · ${workspace}`.trim())
+    lines.push(`${clock} · ${workspace}`)
     const presentMarks = []
     const hasPresentContent = searchableCount > 0 || Boolean(present) && ((present.pending?.length ?? 0) > 0 || (present.memories?.length ?? 0) > 0)
     if (presentProject !== '' && hasPresentContent) presentMarks.push(`在场：${presentProject}`)
@@ -617,7 +619,21 @@ export function composeSoulState(input = {}) {
     const note = '…（现状段超 200 字）'
     text = `${text.slice(0, Math.max(0, SOUL_STATE_MAX_CHARS - note.length))}${note}`
   }
-  return { text, tokens: estimateTokens(text), chars: text.length, step: { ...used } }
+  // 2026-12-15：key 直接由最终可见正文派生，先去掉时间/星期前缀（截断到时钟中间也只去掉可见部分），
+  // 保证「看见什么就按什么去重」——token/200 字硬截断之后不会再错位。
+  const head = '【魂引 · 现状】\n'
+  let key = text
+  if (text.startsWith(head)) {
+    const rest = text.slice(head.length)
+    let n = 0
+    while (n < clock.length && n < rest.length && rest[n] === clock[n]) n += 1
+    if (n > 0) {
+      let tail = rest.slice(n)
+      if (tail.startsWith(' · ')) tail = tail.slice(3)
+      key = head + tail
+    }
+  }
+  return { text, tokens: estimateTokens(text), chars: text.length, step: { ...used }, key }
 }
 
 /**

@@ -77,6 +77,15 @@ export function resetRecallCooldownOnReload(cooledBySession, sessionKey, shadowP
  *
  * @returns {{ emit: boolean, why: 'turn-first'|'reload'|'skip-step' }}
  */
+/**
+ * 状态段发送计划（2026-12-15）：
+ * - `emit` 仍是「每 turn 首 step / 压缩重载」的门，trigger/recall 继续用它；
+ * - `send` 才是「这条 soul-state 消息本身要不要发」——正文（去掉时间行）没变就不发，
+ *   免得每轮现状重复沉进历史、加速压缩。
+ * - 不传 stateHash 时保持旧行为：send === emit。
+ *
+ * @returns {{ emit: boolean, why: string, send: boolean, sendWhy: string }}
+ */
 export function planStateEmit(input = {}) {
   const turn = Number(input.turn)
   const step = Number(input.step)
@@ -84,9 +93,24 @@ export function planStateEmit(input = {}) {
   const stableDue = input.stableDue === true
   const hasTurn = Number.isFinite(turn)
   const hasStep = Number.isFinite(step) && step > 0
-  if (stableDue) return { emit: true, why: 'reload' }
-  if (hasStep) return step === 1 ? { emit: true, why: 'turn-first' } : { emit: false, why: 'skip-step' }
-  // 没有 step：靠 session 里记的上一轮 turn 兜底，同一 turn 只发一次。
-  if (hasTurn && lastStateTurn === turn) return { emit: false, why: 'skip-step' }
-  return { emit: true, why: 'turn-first' }
+  let emit = true
+  let why = 'turn-first'
+  if (stableDue) {
+    emit = true
+    why = 'reload'
+  } else if (hasStep) {
+    emit = step === 1
+    why = emit ? 'turn-first' : 'skip-step'
+  } else if (hasTurn && lastStateTurn === turn) {
+    emit = false
+    why = 'skip-step'
+  }
+  if (!emit) return { emit, why, send: false, sendWhy: why }
+  const stateHash = asText(input.stateHash)
+  if (stateHash === '') return { emit, why, send: true, sendWhy: why }
+  if (stableDue) return { emit, why, send: true, sendWhy: 'reload' }
+  const lastStateHash = asText(input.lastStateHash)
+  if (lastStateHash === '') return { emit, why, send: true, sendWhy: 'first' }
+  if (stateHash !== lastStateHash) return { emit, why, send: true, sendWhy: 'changed' }
+  return { emit, why, send: false, sendWhy: 'unchanged' }
 }

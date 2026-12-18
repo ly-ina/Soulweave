@@ -31,3 +31,6 @@
         # 检索源：留空 = 不注册（sealed 默认不注册；index 默认不注册）
         # sealedSegmentsModule: dsh-sealed-segments
         # soulIndexDir: <你的 soul-index 目录>
+    - id: soulweave-chat
+      name: '@ly-ina/dsh-soulweave/chat'
+      disabled: true

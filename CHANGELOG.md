@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.15.7 — 2026-12-15
+
+**state 去重三处修正：真发后再记账、key 跟最终可见正文对齐、状态文件原子写。**
+
+- 现场：小小汐审查 0.15.6 发现三处问题——① `statePlan.send` 还没生成消息就清标记/写哈希，legacy 或消息被预算裁掉时会丢补发；② `key` 用未截断的二次构造，和最终 token/200 字截断后的正文不一致；③ `reload-state.json` 直接覆盖写，半写会丢全部会话。
+- 改：① 独立状态消息确认进了 `finalMessages` 才提交 `lastStateHash`；`stateReload` 改成按会话代次计数，等待期间新来的压缩不会被误清；legacy/被裁掉时留待下轮重试。② `composeSoulState` 的 `key` 直接从最终 `text` 去掉时间/星期前缀派生，截断到时钟中间也按可见前缀处理。③ 状态写回延后到最终结果确定后：同步重读最新状态只合并当前会话，同目录临时文件 `wx` 写入 + `rename` 原子替换；坏文件保留原样不覆盖。
+- 回归：新增 `SP11b`（token/200 字截断下 key 对齐、legacy 不记哈希、多会话保留、无 `.tmp` 残留、坏文件不覆盖）；`check.mjs` 160/160 + O* 11/11 通过。
+
+## 0.15.6 — 2026-12-15
+
+**soul-state 正文没变就不再每轮重复注入。**
+
+- 现场：`soul-state` 每 turn 首 step 都发，内容只有时间行在变；它一进历史就长期占上下文，加速压缩。
+- 改：`composeSoulState` 额外给出不含时间行的 `key`；`planStateEmit` 拆成 `emit`（每轮门，trigger/recall 继续用）与 `send`（状态消息本身，同内容跳过）；压缩/重载仍强制补发。
+- 存储：`reload-state.json` 的 per-session 状态多存 `lastStateHash`（不新增文件）。
+- 回归：新增 `SP10b`，`SP11` 改为验证「未变不发 / 变了再发」；新增 `first.key === later.key` 断言。159/159 + O* 11/11 通过。
+
 ## 0.15.5 — 2026-12-07
 
 **「记得」只剩一个内容词时不再整条不跑。**

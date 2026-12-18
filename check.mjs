@@ -1824,6 +1824,8 @@ await test('SP2', '动态段随时间/工作区变化，且渲染出时间与未
   const moved = composeSoulState({ ...base, workspace: 'E:\\other' })
   assert.notEqual(first.text, later.text, '换时间后动态段没变')
   assert.notEqual(first.text, moved.text, '换工作区后动态段没变')
+  assert.equal(first.key, later.key, '只换时间不该改变状态内容指纹')
+  assert.notEqual(first.key, moved.key, '换工作区应改变状态内容指纹')
   assert.ok(later.text.includes('2026-11-04 23:30'), '时间没渲染出来')
   assert.ok(first.text.includes('未结 2 条'), '未结计数没渲染出来')
   assert.ok(first.text.includes('work 334'), '分区计数没渲染出来')
@@ -2021,13 +2023,40 @@ await test('SP10', 'planStateEmit：每 turn 首 step 才发，压缩/哈希变�
   return `${cases.length} 组判定一致 · nodes=1 stateNodes=2`
 })
 
+await test('SP10b', 'planStateEmit：状态正文没变就跳过 send，但每轮门 emit 照开（trigger/recall 不受影响）', () => {
+  const unchanged = planStateEmit({ step: 1, turn: 5, stateHash: 'a', lastStateHash: 'a' })
+  assert.equal(unchanged.emit, true, 'emit 不该被内容指纹关掉')
+  assert.equal(unchanged.send, false, '正文没变却仍要发送')
+  assert.equal(unchanged.sendWhy, 'unchanged')
+
+  const first = planStateEmit({ step: 1, turn: 5, stateHash: 'a', lastStateHash: '' })
+  assert.equal(first.send, true, '首次应发')
+  assert.equal(first.sendWhy, 'first')
+
+  const changed = planStateEmit({ step: 1, turn: 5, stateHash: 'b', lastStateHash: 'a' })
+  assert.equal(changed.send, true, '正文变了应发')
+  assert.equal(changed.sendWhy, 'changed')
+
+  const reload = planStateEmit({ step: 3, turn: 5, stableDue: true, stateHash: 'a', lastStateHash: 'a' })
+  assert.equal(reload.emit, true, '重载应开门')
+  assert.equal(reload.send, true, '重载应强制补发状态')
+  assert.equal(reload.sendWhy, 'reload')
+
+  const laterStep = planStateEmit({ step: 2, turn: 5, stateHash: 'b', lastStateHash: 'a' })
+  assert.equal(laterStep.emit, false, '同 turn 后续 step 不该开门')
+  assert.equal(laterStep.send, false, '同 turn 后续 step 不该发状态')
+  return 'unchanged/first/changed/reload/laterStep 全过'
+})
+
 await test('SP11', '真发开关：首轮发 stable(soul)+state(soul-state)，第二步不发，历史已有稳定段后不再重发', async () => {
   const logPath = join(root, 'logs/real.log')
   rmSync(logPath, { force: true })
+  let pending = []
+  let nowAt = new Date('2026-11-04T23:20:00+08:00')
   const handler = createPreStepHandler({
     config: normalizeConfig({ ...config, logPath, soulSplitInjection: true }),
-    now: () => new Date('2026-11-04T23:20:00+08:00'),
-    pendingLoader: () => [],
+    now: () => nowAt,
+    pendingLoader: () => pending,
   })
   const sessionWith = (history) => ({ id: 'real-1', cwd: FIXTURE_WS, ownEvents: () => history })
   const kindsOf = (decision) => decision.messages
@@ -2043,15 +2072,86 @@ await test('SP11', '真发开关：首轮发 stable(soul)+state(soul-state)，�
   assert.deepEqual(kindsOf(d2), [], '第二步不该再发任何魂引')
 
   const d3 = await handler({ ...fakePayload(2), step: 1, agent: { session: sessionWith(history) } }, async () => fakeDecision)
-  assert.deepEqual(kindsOf(d3), ['soul-state'], '新 turn 首步只应发动态段（稳定段已在历史里）')
+  assert.deepEqual(kindsOf(d3), [], '新 turn 但状态正文没变，不该再重复发 soul-state')
+
+  nowAt = new Date(nowAt.getTime() + 61000)
+  pending = ['状态变了']
+  const d4 = await handler({ ...fakePayload(3), step: 1, agent: { session: sessionWith(history) } }, async () => fakeDecision)
+  assert.deepEqual(kindsOf(d4), ['soul-state'], '状态正文变了，新 turn 应恢复发动态段')
 
   const last = d1.messages[d1.messages.length - 1]
   assert.ok(textOfMessage(last).includes('【魂引 · 现状】'), '动态段没发')
   const stableMsg = d1.messages[d1.messages.length - 2]
   assert.ok(!textOfMessage(stableMsg).includes('【现在在哪】'), '稳定段里混进了动态内容')
-  return `首轮=${kinds1.join('+')} · step2=${kindsOf(d2).length}条 · turn2=${kindsOf(d3).join('+')}`
+  return `首轮=${kinds1.join('+')} · step2=${kindsOf(d2).length}条 · turn2未变=${kindsOf(d3).length}条 · 变了=${kindsOf(d4).join('+')}`
 })
 
+await test('SP11b', '0.15.7：状态 key 跟最终截断正文对齐；legacy 不记哈希；多会话保留且原子写；坏文件不覆盖', async () => {
+  // 1) key 对齐：token 截断与 200 字截断下的隐藏尾部都不该改 key，放宽预算露出新正文则必须改
+  const baseState = {
+    at: SPLIT_AT,
+    timeZone: 'Asia/Shanghai',
+    workspace: 'D:\\ws',
+    pending: ['甲', '乙'],
+    zones: [{ zone: 'work', count: 334, tags: ['工作'] }],
+    lessonHead: '先取证再开口',
+    inGroup: false,
+  }
+  const longWs = 'D:\\' + 'x'.repeat(260)
+  const cut1 = composeSoulState({ ...baseState, workspace: longWs, maxTokens: 40 })
+  const cut2 = composeSoulState({ ...baseState, workspace: longWs, inGroup: true, maxTokens: 40 })
+  assert.equal(cut1.text, cut2.text, '前提：40tok 下群聊尾巴不可见')
+  assert.equal(cut1.key, cut2.key, 'token 截断后的隐藏尾部变化不该改变 key')
+  const wide1 = composeSoulState({ ...baseState, workspace: longWs, maxTokens: 2000 })
+  assert.notEqual(cut1.text, wide1.text, '放宽预算应露出更多正文')
+  assert.notEqual(cut1.key, wide1.key, '放宽预算露出新正文后 key 必须变')
+
+  const cap1 = composeSoulState({ ...baseState, workspace: longWs, maxTokens: 10000 })
+  const cap2 = composeSoulState({ ...baseState, workspace: longWs, inGroup: true, maxTokens: 10000 })
+  assert.equal(cap1.text, cap2.text, '前提：200 字上限下群聊尾巴不可见')
+  assert.equal(cap1.key, cap2.key, '200 字截断后的隐藏尾部变化不该改变 key')
+  const capMoved = composeSoulState({ ...baseState, workspace: 'E:\\' + 'x'.repeat(260), maxTokens: 10000 })
+  assert.notEqual(cap1.key, capMoved.key, '可见工作区变化必须改变 key')
+
+  // 2) legacy 不推进独立状态段哈希；同 session 切回 split 必须补发
+  const stateDir = join(root, 'state-0157')
+  rmSync(stateDir, { recursive: true, force: true })
+  const logPath = join(root, 'logs/sp11b.log')
+  rmSync(logPath, { force: true })
+  const now = new Date('2026-11-05T10:00:00+08:00')
+  const legacy = createPreStepHandler({
+    config: normalizeConfig({ ...config, logPath, stateDir, soulSplitInjection: false }),
+    now: () => now,
+    pendingLoader: () => [],
+  })
+  await legacy({ ...fakePayload(1), agent: { session: { id: 'legacy-157', cwd: FIXTURE_WS } } }, async () => fakeDecision)
+  const stateFile = join(stateDir, 'reload-state.json')
+  const afterLegacy = JSON.parse(readFileSync(stateFile, 'utf8'))
+  assert.equal(afterLegacy.sessions['legacy-157']?.lastStateHash ?? '', '', 'legacy 不该记独立状态段哈希')
+
+  // 3) 多会话交错写回都保留，原子写无残留，切 split 后状态补发
+  const split = createPreStepHandler({
+    config: normalizeConfig({ ...config, logPath, stateDir, soulSplitInjection: true }),
+    now: () => now,
+    pendingLoader: () => [],
+  })
+  const a = await split({ ...fakePayload(2), agent: { session: { id: 'a-157', cwd: FIXTURE_WS } } }, async () => fakeDecision)
+  const b = await split({ ...fakePayload(2), agent: { session: { id: 'b-157', cwd: FIXTURE_WS } } }, async () => fakeDecision)
+  const afterSplit = JSON.parse(readFileSync(stateFile, 'utf8'))
+  assert.ok(afterSplit.sessions['a-157']?.lastStateHash, 'a 会话没记账')
+  assert.ok(afterSplit.sessions['b-157']?.lastStateHash, 'b 会话没记账')
+  assert.ok(!readdirSync(stateDir).some((name) => name.endsWith('.tmp')), '留下临时文件')
+  assert.ok(a.messages.some((m) => m?.source?.kind === 'soul-state'), '切回 split 后没补发状态')
+  assert.ok(b.messages.some((m) => m?.source?.kind === 'soul-state'), 'b 首轮没发状态')
+
+  // 4) 坏状态文件不覆盖、也不影响注入
+  writeFileSync(stateFile, '{broken', 'utf8')
+  const brokenBefore = readFileSync(stateFile, 'utf8')
+  const c = await split({ ...fakePayload(3), agent: { session: { id: 'c-157', cwd: FIXTURE_WS } } }, async () => fakeDecision)
+  assert.ok(c.messages.some((m) => m?.source?.kind === 'soul-state'), '坏状态文件不该让注入失败')
+  assert.equal(readFileSync(stateFile, 'utf8'), brokenBefore, '坏文件被覆盖了')
+  return 'key 对齐 / legacy 不记账 / 多会话 / 坏文件保护 全过'
+})
 await test('SP12', '回归：历史里堆了 200 条魂引、本进程没发过时，稳定段仍必须发', async () => {
   const logPath = join(root, 'logs/stale.log')
   rmSync(logPath, { force: true })
