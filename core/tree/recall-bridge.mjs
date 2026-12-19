@@ -14,7 +14,7 @@
  *
  * 无命中时返回空 entries，由调用方回退旧记忆后端。
  */
-import { createTokenizer } from './terms.mjs'
+import { createTokenizer, SINGLE_COMMON_CHARS } from './terms.mjs'
 import { searchSummaries, summaryFrags } from './retrieve.mjs'
 import { describeWindow, inWindow as inTimeWindow, parseTimeWindow } from '../time-window.mjs'
 import { openReadonly, closeQuietly } from '../../storage/index.mjs'
@@ -356,6 +356,78 @@ function localDateOf(t) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 }
 
+const RECENT_CHAR_WINDOW_MS = 24 * 60 * 60 * 1000
+
+/** 仅手动补查：一次聚合统计字频，不在不同查询或不同库间共享过期分数。 */
+function charIdfFor(db, chars) {
+  const cols = chars.map((_, i) => `SUM(instr(text, ?) > 0) AS c${i}`).join(', ')
+  const row = db.prepare(`SELECT COUNT(*) AS n, ${cols} FROM summary`).get(...chars)
+  return new Map(chars.map((ch, i) => [ch, Math.log(1 + (row.n + 10) / (1 + row[`c${i}`]))]))
+}
+
+/**
+ * 最近 24 小时的单字召回兜底。
+ *
+ * 整词索引把「等级 / 降级 / 级别」当成三个互不相干的词；但它们在同一个「级」上。
+ * 这里只在最近 24 小时里放开单字：先用 lexicon-base 分词取出查询的内容字（去掉
+ * 单字停用词），再按全库单字 IDF 和命中数打分；单字太常见、或只撞上一个常见实义字
+ * 时不收。24 小时外不走这条路，避免单字把旧库噪音全翻出来。
+ */
+export function recentCharRecall(db, query, opts = {}) {
+  const text = String(query || '')
+  if (!text) return []
+  const tok = opts.tokenizer || createTokenizer()
+  const chars = typeof tok.contentChars === 'function' ? tok.contentChars(text) : []
+  if (!chars.length) return []
+  const now = Number(opts.now) || Date.now()
+  const windowMs = RECENT_CHAR_WINDOW_MS
+  const from = now - windowMs
+  let rows = []
+  try {
+    rows = db
+      .prepare(`
+        SELECT id, sid, turn, text, t
+          FROM summary
+         WHERE t IS NOT NULL AND t > 0
+           AND (CASE WHEN t > 1000000000000 THEN t ELSE t * 1000 END) BETWEEN ? AND ?
+         ORDER BY (CASE WHEN t > 1000000000000 THEN t ELSE t * 1000 END) DESC, id
+         LIMIT ?
+      `)
+      .all(from, now, Math.max(1, Number(opts.candidates) || 1000))
+  } catch {
+    return []
+  }
+  if (!rows.length) return []
+  let idf
+  try { idf = charIdfFor(db, chars) } catch { return [] }
+  const minHits = Math.max(1, Math.ceil(chars.length / 2))
+  const out = []
+  for (const row of rows) {
+    const body = String(row.text || '').trim()
+    if (!body) continue
+    const hits = chars.filter((ch) => body.includes(ch))
+    if (hits.length < minHits) continue
+    /* 只撞上「小/大/等」这类常见实义字时不算证据；级/降/汐这类字可以。 */
+    if (hits.length === 1 && SINGLE_COMMON_CHARS.has(hits[0])) continue
+    const raw = Number(row.t || 0)
+    const ms = raw > 1e12 ? raw : raw * 1000
+    const recency = Math.max(0, 1 - Math.max(0, now - ms) / windowMs)
+    const idfSum = hits.reduce((sum, ch) => sum + (idf.get(ch) || 0), 0)
+    const score = Math.min(120, idfSum * 10 * (0.7 + 0.3 * recency))
+    out.push({
+      id: row.id,
+      text: body,
+      t: ms,
+      charHits: hits,
+      charCoverage: Number((hits.length / chars.length).toFixed(3)),
+      charRecency: Number(recency.toFixed(3)),
+      charScore: Number(score.toFixed(3)),
+    })
+  }
+  out.sort((a, b) => b.charScore - a.charScore || b.t - a.t)
+  return out.slice(0, Math.max(1, Number(opts.limit) || 40))
+}
+
 /**
  * 摘要矩阵召回：词图给候选，正文覆盖给置信，时间窗给偏好。
  *
@@ -365,7 +437,7 @@ function localDateOf(t) {
  * @param {string} dbPath
  * @param {string} query
  * @param {number} [limit]
- * @param {{tokenizer?:any, window?:any, now?:number, project?:string}} [opts]
+ * @param {{tokenizer?:any, window?:any, now?:number, project?:string, recentChars?:boolean}} [opts]
  * @returns {{entries:Array<{id:string,loc:string,snippet:string,content:string,score:number}>, note:string}}
  */
 export function searchMatrixRecall(dbPath, query, limit = 3, opts = {}) {
@@ -380,7 +452,9 @@ export function searchMatrixRecall(dbPath, query, limit = 3, opts = {}) {
     /* 2026-12-02：时间窗是排序偏好，不是硬过滤——窗里一条都没有时必须退回全量。 */
     const window = opts.window ?? parseTimeWindow(String(query || ''), Number(opts.now) || Date.now())
 
-    if (!seeds.length) {
+    // 默认入口（含 pre-step）不分字、不扫近期摘要。只有显式手动补查允许纯单字或生词。
+    const manual = opts.recentChars === true
+    if (!seeds.length && !manual) {
       logRecallMiss(dbPath, { stage: 'no-seeds', query: String(query || ''), seeds })
       return { entries: [], note: '查询没有可检索词' }
     }
@@ -389,7 +463,8 @@ export function searchMatrixRecall(dbPath, query, limit = 3, opts = {}) {
     // 2026-12-06：候选池不能跟输出条数一起缩。`limit=3` 时池只有 24 条，
     // 覆盖门一筛就只剩个位数；gold-92 实测池提到 160 后 R@5 0.511→0.543，
     // 再加深到 320 不再变化（29ms/次）。160 是深度下限，不是相关性阈值。
-    const hits = searchSummaries(db, String(query), { limit: Math.max(limit * 8, 160), expand: 1, tokenizer: tok, presence: false, window })
+    const nowMs = Number(opts.now) || Date.now()
+    const hits = seeds.length ? searchSummaries(db, String(query), { limit: Math.max(limit * 8, 160), expand: 1, tokenizer: tok, presence: false, window }) : []
 
     // 查询词的 IDF：稀有词命中权重高，常用词压低。
     // 覆盖用「命中词 idf 和 / 全部查询词 idf 和」，短摘要不会被绝对条数歧视。
@@ -424,7 +499,7 @@ export function searchMatrixRecall(dbPath, query, limit = 3, opts = {}) {
       const coverage = totalIdf > 0 ? matchedIdf / totalIdf : 0
       if (coverage < 0.4) { lowCoverage += 1; continue }
 
-      const ageDays = s.t ? (Date.now() - (s.t > 1e12 ? s.t : s.t * 1000)) / 86400000 : 999
+      const ageDays = s.t ? (nowMs - (s.t > 1e12 ? s.t : s.t * 1000)) / 86400000 : 999
       // 长度归一化只影响排序，不当门槛。
       const lengthNorm = 1 / (1 + Math.log(1 + text.length / 200))
       // 在场项目加权：命中当前 workspace 名的摘要优先，压过过期项目。
@@ -445,10 +520,44 @@ export function searchMatrixRecall(dbPath, query, limit = 3, opts = {}) {
         fragIds,
       })
     }
+    /* 2026-12-19：最近 24 小时单字兜底。整词命中会把「等级/降级/级别」隔开，
+       24h 内按内容单字补召回；只在最近窗口内放开，不把单字匹配扩大到全库。 */
+    const recentChars = manual
+      ? recentCharRecall(db, String(query || ''), { now: nowMs, tokenizer: tok, limit: 40 })
+      : []
+    if (recentChars.length) {
+      const recentById = new Map(recentChars.map((item) => [item.id, item]))
+      for (const entry of scored) {
+        const extra = recentById.get(entry.id)
+        if (!extra) continue
+        entry.charHits = extra.charHits
+        entry.charCoverage = extra.charCoverage
+        entry.charRecent = true
+        if (extra.charScore > entry.score) entry.score = extra.charScore
+      }
+      const present = new Set(scored.map((entry) => entry.id))
+      for (const extra of recentChars) {
+        if (present.has(extra.id)) continue
+        scored.push({
+          id: extra.id,
+          loc: `摘要#${extra.id}`,
+          snippet: extra.text,
+          content: extra.text,
+          score: extra.charScore,
+          seedHits: [],
+          charHits: extra.charHits,
+          charCoverage: extra.charCoverage,
+          charRecent: true,
+          coverage: null,
+          inWindow: window ? inTimeWindow(localDateOf(extra.t), window) : null,
+          fragIds: fragIdsOfSummary(db, { id: extra.id, text: extra.text, t: extra.t }),
+        })
+      }
+    }
     scored.sort((a, b) => b.score - a.score)
     /* 原路径空结果时才走长句兜底；有结果时一个字都不动。 */
     let segmented = false
-    if (!scored.length) {
+    if (!scored.length && seeds.length) {
       const segmentHits = segmentRecall(db, query, limit, { tokenizer: tok, window })
       if (segmentHits.length) {
         segmented = true

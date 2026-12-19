@@ -31,6 +31,28 @@ export const STOPWORDS = new Set([
   '一次', '一直', '一定', '一起', '一点', '有点', '有些', '东西', '事情', '问题', '方面',
 ])
 
+/**
+ * 单字兜底专用：虚词、助词、高频方位字不参与单字命中。
+ * 复用上面的 STOPWORDS（单字部分），再加一批「常见但没信息量」的单字。
+ */
+export const SINGLE_STOPWORDS = new Set([
+  ...Array.from(STOPWORDS).filter((w) => w.length === 1),
+  '上', '下', '里', '中', '没', '过', '来', '得', '地', '吗', '呢', '吧', '啊', '哦',
+  '呀', '嘛', '啦', '呗', '嗯', '哈', '么', '什', '怎', '样', '些', '点', '个', '件',
+  '条', '种', '事', '时', '候', '现', '已', '经', '可', '以', '因', '为', '所', '如',
+  '果', '然', '后', '一', '二', '三', '们', '之', '其', '该', '与', '及', '或', '为',
+])
+
+/**
+ * 常见实义字：单独撞上一个时不足以说明「在说同一件事」，只在跟另一个内容字一起命中时算。
+ * 像「级/降/汐」这种不在表里的字，单字命中就收——「等级」靠「级」捞到「降级」正是靠这条。
+ */
+export const SINGLE_COMMON_CHARS = new Set([
+  '小', '大', '人', '天', '时', '事', '做', '用', '说', '看', '想', '要', '会', '能',
+  '好', '多', '少', '新', '旧', '高', '低', '长', '短', '前', '后', '里', '外', '中',
+  '间', '来', '去', '出', '进', '到', '等', '上', '下', '一', '二', '三', '个', '些',
+  '点', '很', '太', '真', '不', '没', '有', '无', '和', '跟', '与', '给', '让', '把',
+])
 /** 英文里太泛、建图没意义的词。 */
 const STOP_EN = new Set(['the', 'and', 'for', 'with', 'that', 'this', 'from', 'not', 'are', 'was', 'you', 'have', 'but', 'all', 'can', 'out', 'get', 'has', 'how', 'its', 'our', 'one', 'two', 'use', 'via', 'per'])
 
@@ -149,7 +171,28 @@ export function createTokenizer(opts = {}) {
     return m
   }
 
-  const api = { tokenize, count, has: (w) => words.has(w), get size() { return words.size }, maxLen }
+  /**
+   * 单字兜底用的「内容字」：先用词库分词，只取已知词里的字；整段都 OOV 时退回逐字。
+   * 返回去重后的单字，不带标点/英文；词库本身仍是 lexicon-base.txt。
+   */
+  function contentChars(text) {
+    const s = normalizeText(text)
+    if (!s) return []
+    const out = []
+    const seen = new Set()
+    const take = (part) => {
+      for (const ch of String(part || '')) {
+        if (!/[\u4e00-\u9fff]/.test(ch) || SINGLE_STOPWORDS.has(ch) || seen.has(ch)) continue
+        seen.add(ch)
+        out.push(ch)
+      }
+    }
+    for (const w of tokenize(s)) take(w)
+    if (!out.length) take(s)
+    return out
+  }
+
+  const api = { tokenize, count, contentChars, has: (w) => words.has(w), get size() { return words.size }, maxLen }
   if (tokenizerCache.size > 8) tokenizerCache.clear()
   tokenizerCache.set(cacheKey, api)
   return api

@@ -6,7 +6,10 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
-import { searchMatrixRecall } from './../core/tree/recall-bridge.mjs'
+import { recentCharRecall, searchMatrixRecall } from './../core/tree/recall-bridge.mjs'
+import { createTokenizer } from '../core/tree/terms.mjs'
+import { normalizeConfig } from '../core/config.mjs'
+import { createTools } from '../adapters/dsh/apply.mjs'
 
 const dir = mkdtempSync(join(tmpdir(), 'soul-recall-'))
 const dbPath = join(dir, 'memory.db')
@@ -53,7 +56,9 @@ db.prepare('INSERT INTO kw_link VALUES (?,?,?,?)').run('sum4', 2, 1, 3)
 db.close()
 
 let failed = 0
+let total = 0
 function expect(name, cond, extra = '') {
+  total += 1
   if (cond) console.log(`PASS ${name}`)
   else {
     failed += 1
@@ -104,6 +109,49 @@ expect(
   JSON.stringify(merged.entries.map((e) => ({ id: e.id, merged: e.mergedSameFact }))),
 )
 
+// 24h 单字兜底（2026-12-19）：整词索引把「等级/降级/级别」隔开，最近一天按内容单字补召回。
+const NOW = Math.floor(Date.now() / 1000) * 1000
+const db3 = new DatabaseSync(dbPath)
+const addSummary = db3.prepare('INSERT INTO summary (id,sid,turn,zone,layer,text,t,primary_frag_id) VALUES (?,?,?,?,?,?,?,?)')
+addSummary.run('sum-old-rank', 's9', 1, 'work', 'search', '小汐的推理等级还没升上去', NOW - 10 * 86400000, null)
+addSummary.run('sum-recent-demote', 's9', 2, 'work', 'search', '小汐在纳心里降级了', NOW - 3600000, null)
+addSummary.run('sum-recent-other', 's9', 3, 'work', 'search', '小汐今天很开心', NOW - 7200000, null)
+db3.prepare('INSERT INTO kw VALUES (?,?,?,?)').run(5, '等级', '', 2)
+db3.prepare('INSERT INTO kw_link VALUES (?,?,?,?)').run('sum-old-rank', 5, 1, 3)
+db3.close()
+let splits = 0
+const tokenizer = { ...createTokenizer(), contentChars: () => { splits++; return ['等', '级'] } }
+const passive = searchMatrixRecall(dbPath, '等级', 5, { now: NOW, project: 'soulweave', tokenizer })
+expect('被动入口不拆字、不补查', splits === 0 && passive.entries.length === 1 && passive.entries[0].id === 'sum-old-rank' && !passive.entries[0].charRecent)
+const recentHit = searchMatrixRecall(dbPath, '等级', 5, { now: NOW, recentChars: true })
+const recentIds = recentHit.entries.map((e) => e.id)
+expect('24h 单字兜底把降级捞回来', recentIds.includes('sum-recent-demote'), JSON.stringify(recentIds))
+expect(
+  '降级排在旧的整词等级命中前',
+  recentIds.indexOf('sum-recent-demote') >= 0 && recentIds.indexOf('sum-recent-demote') < recentIds.indexOf('sum-old-rank'),
+  JSON.stringify(recentHit.entries.map((e) => ({ id: e.id, score: e.score, hits: e.charHits }))),
+)
+const expiredHit = searchMatrixRecall(dbPath, '等级', 5, { now: NOW + 2 * 86400000, recentChars: true })
+expect('24h 外不再单字兜底', !expiredHit.entries.some((e) => e.id === 'sum-recent-demote'), JSON.stringify(expiredHit.entries.map((e) => e.id)))
+
+const tool = createTools(normalizeConfig({ memoryDbPath: dbPath, stateDir: dir, memoryBackend: 'none', notesDir: dir, logPath: join(dir, 'test.log') })).find(t => t.name === 'soul_recall')
+expect('工具显式布尔开关', tool.parameters.properties.recentChars?.type === 'boolean')
+const manual = await tool.execute({ query: '等级', recentChars: true, limit: 1 })
+expect('手动工具只取一条，标出命中字', manual.ok && manual.sources.memory === 1 && manual.text.includes('sum-recent-demote') && manual.text.includes('命中字：级') && !manual.text.includes('sum-old-rank'))
+const single = await tool.execute({ query: '级', recentChars: true })
+expect('手动直接搜单字也能命中', single.ok && single.text.includes('sum-recent-demote'))
+const plain = await tool.execute({ query: '等级' })
+expect('补查不会影响下一次普通查询', plain.ok && plain.text.includes('sum-old-rank') && !plain.text.includes('sum-recent-demote'))
+expect('手动模式不绕过分区', !(await tool.execute({ query: '等级', recentChars: true, zone: 'work' })).ok)
+const edge = new DatabaseSync(dbPath)
+const add = edge.prepare('INSERT INTO summary (id,text,t) VALUES (?,?,?)')
+for (const [id,t] of [['old-ms',NOW-86400001],['left-s',NOW/1000-86400],['right-ms',NOW],['future-s',NOW/1000+1]]) add.run(id,'降级',t)
+add.run('common','等待小狗',NOW)
+const boundary = recentCharRecall(edge, '等级', { now: NOW, windowMs: 2 * 86400000 })
+expect('秒毫秒闭区间，不能扩大到 48h', boundary.map(e=>e.id).join(',') === 'right-ms,sum-recent-demote,left-s')
+expect('常见字单独命中不收', ['等','小'].every(q => recentCharRecall(edge, q, {now: NOW}).length === 0))
+edge.close()
+
 rmSync(dir, { recursive: true, force: true })
 if (failed) process.exit(1)
-console.log('\n召回桥 9/9 通过')
+console.log(`\n召回桥 ${total}/${total} 通过`)

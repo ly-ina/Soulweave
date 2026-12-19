@@ -40,6 +40,7 @@ import { loadTriggers, selectTriggers, pickTriggerText, resetTriggerCooldownOnRe
 import { createMemoryBackend, searchMemory, searchMemoryByCue, wordsOf, hitAll, snippetAround, searchMemoryMeow, scoreOf } from '../../core/search.mjs'
 import { resolveSealedModule, createArchiveSearch, walkMarkdown, readRulesIndex, searchRules, searchNotes, searchIndexSource, createRecallSources, createRecall, createPersist } from '../../core/recall.mjs'
 import { buildDayView, renderDayView } from '../../core/tree/dayview.mjs'
+import { searchMatrixRecall } from '../../core/tree/recall-bridge.mjs'
 import { anchorRangeMs, describeAnchor, parseOriginAnchor } from '../../memory/origin-anchor.mjs'
 import { searchSummariesHybrid, scenePicker, RETRIEVAL_QUERY_INSTRUCTION } from '../../core/tree/retrieve.mjs'
 import { getRecallCandidates, markCandidateOpened } from '../../core/tree/recall-candidates.mjs'
@@ -514,6 +515,7 @@ const RECALL_TOOL = Object.freeze({
     type: 'object',
     properties: {
       query: { type: 'string', description: '检索词，空格分隔多个词（必须全部命中）；带 zone/tags 时可留空' },
+      recentChars: { type: 'boolean', description: '仅明确要求单字补查时设 true：只查整词和近24小时单字摘要，不与分区或标签同用' },
       limit: { type: 'number', description: '每源最多几条，默认 3，上限 5' },
       zone: { type: 'string', description: '限定分区：work / intimacy / relations / rules / misc' },
       tags: { type: 'array', items: { type: 'string' }, description: '标签 AND 过滤，如 ["工作","工具"]；最多三个' },
@@ -773,6 +775,26 @@ export function createTools(config, deps = {}) {
   }
 
   const recallExecute = async (args) => {
+    // 单独入口：既不被原文库的早停截断，也不把补查开关带给后续调用或被动注入。
+    if (args?.recentChars === true) {
+      const query = asText(args.query)
+      if (!query) return { ok: false, text: '单字补查需要查询词' }
+      if (query.length > 64) return { ok: false, text: '单字补查请用不超过 64 字的关键词' }
+      if (args.zone || args.tag || args.tags?.length) return { ok: false, text: '单字补查不能与分区或标签同用' }
+      const limit = asInt(args.limit, normalized.recallLimit ?? 3, 1, 5)
+      const { entries, note, suppressFallback } = searchMatrixRecall(normalized.memoryDbPath, query, limit, { recentChars: true })
+      if (!entries.length && !suppressFallback) return { ok: false, text: note }
+      const header = '【手动补查 · 整词 + 近24小时单字】'
+      const budget = Math.floor((RECALL_MAX_CHARS - header.length) / Math.max(1, entries.length)) - 1
+      const lines = entries.map(entry => {
+        const label = entry.charRecent ? `24h 命中字：${entry.charHits.join('、')}` : '常规召回'
+        return `- ${entry.loc} [${label}] · ${entry.snippet}`
+      })
+      if (!lines.length) lines.push('无命中')
+      const truncated = lines.some(line => line.length > budget)
+      const text = [header, ...lines.map(line => clip(line, budget))].join('\n')
+      return { ok: true, text, sources: { memory: entries.length }, active: ['memory'], truncated }
+    }
     const result = await recall({ query: args?.query, limit: args?.limit, zone: args?.zone, tags: args?.tags ?? args?.tag })
     const query = asText(args?.query)
     if (!result?.ok || !query || args?.zone || args?.tags || args?.tag) return result
@@ -1545,4 +1567,3 @@ export function apply(ctx, config = {}) {  const logger = ctx.logger?.('soul') ?
     }
   }
 }
-
